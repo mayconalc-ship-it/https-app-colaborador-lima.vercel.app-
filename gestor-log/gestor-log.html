@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="versao" content="01/12/2026 21:25">
-<title>Gestor LOG · versão 01/12/2026 21:25</title>
+<meta name="versao" content="02/12/2026 08:03">
+<title>Gestor LOG · versão 02/12/2026 08:03</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
 <style>
@@ -5974,15 +5974,29 @@ function cabQuando(ts) {
   const dia = dias === 0 ? 'hoje, ' + hm : dias === 1 ? 'ontem, ' + hm : p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + ', ' + hm;
   return { txt: dia + (rel ? ' · ' + rel : ''), velho: dias >= 1 };
 }
+// relatórios carregados que alimentam o módulo aberto (cada um guarda modificado = hora em que o arquivo foi salvo)
+function cabRelatorios() {
+  try {
+    if (S.aba === 'prerota' && typeof PR !== 'undefined' && PR.dados) return [PR.dados[S.rev]];
+    if (S.aba === 'reposicao' && typeof RP !== 'undefined') return [RP.sol && RP.sol[S.rev], RP.grade && RP.grade[S.rev]];
+  } catch (e) { }
+  return [];
+}
 function cabAtualizar() {
   const b = $(`#abas button[data-aba="${S.aba}"]`), nome = b ? (b.dataset.rot || b.textContent.trim()) : 'Gestor LOG';
   const h = $('#cab-nome'); if (h && h.textContent !== nome) h.textContent = nome;
   const sub = $('#cab-sub'); if (!sub) return;
-  let ts = 0;
+  let ts = 0, rotulo = 'Dados de';
+  // 02/12 (relato do dono: salvou o relatório e o topo seguiu "Dados de ontem"): módulos que vêm de um relatório mostram a hora
+  // em que o PRÓPRIO relatório foi salvo, lida do que está na tela. A versão da base compartilhada só muda ~4 s depois de
+  // aplicar (envio em fila) e também muda quando alguém regrava sem relatório novo — não serve para dizer de quando é o dado.
+  const regs = cabRelatorios();
+  for (const r of regs) { const v = +(r && (r.modificado || r.em)) || 0; if (v > ts) ts = v; }
+  if (ts) rotulo = 'Relatório de';
   const vers = typeof NUVEM !== 'undefined' && NUVEM.ativo ? NUVEM.vers || {} : null;
-  if (vers) for (const k of CAB_FONTE[S.aba] || []) { const v = +vers[k + ':' + S.rev]; if (v > ts) ts = v; }
+  if (!ts && vers) for (const k of CAB_FONTE[S.aba] || []) { const v = +vers[k + ':' + S.rev]; if (v > ts) ts = v; }
   let html = '';
-  if (ts) { const q = cabQuando(ts); html = `<span class="cab-ponto${q.velho ? ' velho' : ''}"></span>Dados de ${q.txt}`; }
+  if (ts) { const q = cabQuando(ts); html = `<span class="cab-ponto${q.velho ? ' velho' : ''}"></span>${rotulo} ${q.txt}`; }
   else if (!vers && (CAB_FONTE[S.aba] || [])[0] === 'fontesMeta' && S.origemFontes[S.rev]) html = esc(S.origemFontes[S.rev]);
   if (sub.innerHTML !== html) sub.innerHTML = html;
 }
@@ -6300,6 +6314,7 @@ async function nuvemTrocarNaMemoria(chaves) {
     S.base[rev] = null; if (rev === S.rev) recalcular(rev, true);
   }
   TELA.ger++;   // telas guardadas dos outros módulos são refeitas na próxima visita
+  if (typeof cabAtualizar === 'function') cabAtualizar();
   if (typeof menuDUChave !== 'undefined') menuDUChave = '';
 }
 
@@ -6321,7 +6336,7 @@ async function nuvemEnviar(k) {
     const r = await fetch(up.url, { method: 'PUT', headers: { 'content-type': blob.type, 'x-upsert': 'false' }, body: blob });
     if (!r.ok) throw new Error('envio recusado (' + r.status + ')');
     const ok = await nuvemApi('confirmar', { chave: k, caminho: up.caminho, versao: up.versao, tamanho: blob.size });
-    NUVEM.vers[k] = ok.versao; await DB._put('nuvem:vers', NUVEM.vers);
+    NUVEM.vers[k] = ok.versao; await DB._put('nuvem:vers', NUVEM.vers); if (typeof cabAtualizar === 'function') cabAtualizar();
   } finally { NUVEM.enviando--; nuvemSelo(); }
 }
 async function nuvemApagar(k) {
