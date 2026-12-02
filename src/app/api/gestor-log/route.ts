@@ -24,8 +24,15 @@ export const dynamic = "force-dynamic";
  *   manifesto  chaves, versões e quem atualizou (só das revendas da pessoa)
  *   baixar     links de leitura das chaves pedidas (5 min)
  *   subir      link de envio de uma versão nova (precisa de "editar")
- *   confirmar  a versão enviada passa a valer; a anterior é apagada
+ *   confirmar  a versão enviada passa a valer; a anterior fica no histórico
  *   apagar     tira a chave da base (descartar a base de uma revenda)
+ *   historico  versões guardadas das chaves da pessoa (migration 185)
+ *   versaoLink link de leitura de uma versão guardada (a "de partida" para juntar gravações)
+ *   restaurar  uma versão guardada volta a valer, como versão nova
+ *
+ * Gravação ao mesmo tempo (02/12/2026): o programa manda em "base" a versão de que partiu. Se outra pessoa
+ * gravou no meio, a gravação é recusada com { conflito } e o programa junta as duas alterações e manda de novo.
+ * Programa aberto antes desta mudança (sem "base"): vale a regra antiga (a versão mais nova vence).
  */
 type Pedido = {
   acao?: string;
@@ -38,12 +45,57 @@ type Pedido = {
   vers?: unknown;
   rev?: unknown;
   nome?: unknown;
+  base?: unknown;
 };
 
 /** Pasta dos arquivos da Frota no bucket do Gestor LOG (fora das pastas das chaves). */
 const PASTA_ANEXOS_FROTA = "frota-anexos";
 
 const erro = (msg: string, status = 400) => NextResponse.json({ erro: msg }, { status });
+
+type Admin = ReturnType<typeof createAdminClient>;
+type Storage = ReturnType<Admin["storage"]["from"]>;
+
+/**
+ * Histórico de versões (migration 185). Fica tudo dos últimos 7 dias, no mínimo as 10 últimas e no máximo 60 de
+ * cada chave. Sem a tabela (migration ainda não rodada), a gravação segue como antes: apaga a versão anterior.
+ */
+const VERSOES = "gestor_log_versoes";
+const VERSOES_MIN = 10;
+const VERSOES_MAX = 60;
+const VERSOES_DIAS = 7;
+const semTabela = (e: { code?: string; message?: string } | null) =>
+  !!e && (e.code === "42P01" || e.code === "PGRST205" || /gestor_log_versoes/.test(e.message ?? ""));
+
+/** Guarda a versão no histórico. false = sem a tabela (quem chama apaga a anterior, como antes). */
+async function guardarVersao(
+  admin: Admin,
+  linha: { chave: string; versao: number; caminho: string; tamanho: number | null; atualizado_em: string; atualizado_por: string; atualizado_por_nome: string; restaurada_de?: number | null },
+) {
+  const { error } = await admin.from(VERSOES).upsert(linha);
+  if (error) {
+    if (!semTabela(error)) console.error("gestor-log: histórico de versões", error.message);
+    return false;
+  }
+  return true;
+}
+
+/** Poda o histórico da chave (os arquivos que saem são apagados do Storage). Nunca toca a versão atual. */
+async function podarVersoes(admin: Admin, storage: Storage, chave: string, atual: string) {
+  const { data, error } = await admin
+    .from(VERSOES)
+    .select("versao, caminho, atualizado_em")
+    .eq("chave", chave)
+    .order("versao", { ascending: false });
+  if (error || !data) return;
+  const limite = Date.now() - VERSOES_DIAS * 86_400_000;
+  const sair = data.filter(
+    (x, i) => x.caminho !== atual && (i >= VERSOES_MAX || (i >= VERSOES_MIN && Date.parse(x.atualizado_em) < limite)),
+  );
+  if (!sair.length) return;
+  await storage.remove(sair.map((x) => x.caminho));
+  await admin.from(VERSOES).delete().eq("chave", chave).in("versao", sair.map((x) => Number(x.versao)));
+}
 
 export async function POST(request: Request) {
   const ctx = await contextoGestorLog();
@@ -226,6 +278,41 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, feitas: feitas.length });
   }
 
+  // versões guardadas das chaves da pessoa (aba Atualizar > Versões). A senha fica de fora.
+  if (p.acao === "historico") {
+    const { data, error } = await admin
+      .from(VERSOES)
+      .select("chave, versao, tamanho, atualizado_em, atualizado_por_nome, restaurada_de")
+      .order("versao", { ascending: false })
+      .limit(5000);
+    if (error) {
+      if (semTabela(error)) return erro("O histórico de versões ainda não foi instalado no app (migration 185).", 503);
+      return erro(error.message, 500);
+    }
+    const versoes = (data ?? [])
+      .filter((x) => x.chave !== "senha" && chaveValida(x.chave) && chaveDaPessoa(ctx, x.chave))
+      .map((x) => ({
+        chave: x.chave,
+        versao: Number(x.versao),
+        tamanho: x.tamanho,
+        em: x.atualizado_em,
+        por: x.atualizado_por_nome,
+        de: x.restaurada_de == null ? null : Number(x.restaurada_de),
+      }));
+    return NextResponse.json({ versoes, podeEditar: ctx.podeEditar }, { headers: { "cache-control": "private, no-store" } });
+  }
+
+  // link de leitura de uma versão guardada: a "de partida" para juntar duas gravações feitas ao mesmo tempo
+  if (p.acao === "versaoLink") {
+    if (!chaveValida(p.chave) || !chaveDaPessoa(ctx, p.chave)) return erro("Chave inválida.", 403);
+    const versao = Number(p.versao);
+    if (!Number.isFinite(versao) || versao <= 0) return erro("Versão inválida.");
+    const { data } = await admin.from(VERSOES).select("caminho").eq("chave", p.chave).eq("versao", versao).maybeSingle();
+    if (!data) return NextResponse.json({ url: null });
+    const { data: link } = await storage.createSignedUrl(data.caminho, 300);
+    return NextResponse.json({ url: link?.signedUrl ?? null, gz: data.caminho.endsWith(".gz") }, { headers: { "cache-control": "private, no-store" } });
+  }
+
   // daqui para baixo grava: precisa de "editar" e de ser da revenda da chave
   if (!ctx.podeEditar) return erro("Você só pode consultar o Gestor LOG (sem permissão para gravar).", 403);
   if (!chaveValida(p.chave)) return erro("Chave inválida.");
@@ -235,7 +322,26 @@ export async function POST(request: Request) {
   if (chave === "senha" && !ctx.dono) return erro("Só o dono do app pode criar, trocar ou tirar a senha.", 403);
   const pasta = pastaDaChave(chave);
 
+  // versão de que o programa partiu (undefined = programa aberto antes de 02/12, sem a conferência)
+  const base = p.base === undefined ? undefined : Number(p.base) || 0;
+  const conflito = (agora: { versao: unknown; atualizado_por_nome?: string | null; atualizado_em?: string | null } | null) =>
+    NextResponse.json({
+      conflito: true,
+      versao: agora ? Number(agora.versao) : 0,
+      por: agora?.atualizado_por_nome ?? null,
+      em: agora?.atualizado_em ?? null,
+    });
+
   if (p.acao === "subir") {
+    // outra pessoa já gravou depois da versão de que o programa partiu: avisa antes de subir o arquivo
+    if (base !== undefined) {
+      const { data: atual } = await admin
+        .from("gestor_log_dados")
+        .select("versao, atualizado_por_nome, atualizado_em")
+        .eq("chave", chave)
+        .maybeSingle();
+      if (atual && Number(atual.versao) !== base) return conflito(atual);
+    }
     const versao = Date.now();
     const caminho = `${pasta}/${versao}.json${p.gz === false ? "" : ".gz"}`;
     const { data, error } = await storage.createSignedUploadUrl(caminho);
@@ -255,16 +361,11 @@ export async function POST(request: Request) {
 
     const { data: atual } = await admin
       .from("gestor_log_dados")
-      .select("versao, caminho")
+      .select("versao, caminho, atualizado_por_nome, atualizado_em")
       .eq("chave", chave)
       .maybeSingle();
-    // duas pessoas gravando a mesma chave: vale a mais nova, a outra é descartada
-    if (atual && Number(atual.versao) > versao) {
-      await storage.remove([caminho]);
-      return NextResponse.json({ versao: Number(atual.versao), descartada: true });
-    }
     const tamanho = Number.isFinite(Number(p.tamanho)) ? Math.round(Number(p.tamanho)) : null;
-    const { error } = await admin.from("gestor_log_dados").upsert({
+    const linha = {
       chave,
       versao,
       caminho,
@@ -272,9 +373,84 @@ export async function POST(request: Request) {
       atualizado_em: new Date().toISOString(),
       atualizado_por: ctx.perfilId,
       atualizado_por_nome: ctx.nome,
-    });
-    if (error) return erro(error.message, 500);
-    if (atual && atual.caminho !== caminho) await storage.remove([atual.caminho]);
+    };
+    if (base === undefined) {
+      // programa antigo: duas pessoas gravando a mesma chave, vale a mais nova e a outra é descartada
+      if (atual && Number(atual.versao) > versao) {
+        await storage.remove([caminho]);
+        return NextResponse.json({ versao: Number(atual.versao), descartada: true });
+      }
+      const { error } = await admin.from("gestor_log_dados").upsert(linha);
+      if (error) return erro(error.message, 500);
+    } else {
+      // só grava se a versão atual ainda é a de que o programa partiu. A troca é condicional no próprio banco
+      // (update ... where versao = base), então duas gravações no mesmo instante não passam as duas.
+      let gravou = false;
+      if (atual && Number(atual.versao) === base) {
+        const { data: feito, error } = await admin
+          .from("gestor_log_dados")
+          .update(linha)
+          .eq("chave", chave)
+          .eq("versao", base)
+          .select("chave");
+        if (error) return erro(error.message, 500);
+        gravou = !!feito?.length;
+      } else if (!atual) {
+        // chave nova (ou apagada no servidor): a primeira gravação vale; duas ao mesmo tempo, a segunda dá conflito
+        const { error } = await admin.from("gestor_log_dados").insert(linha);
+        if (error && error.code !== "23505") return erro(error.message, 500);
+        gravou = !error;
+      }
+      if (!gravou) {
+        await storage.remove([caminho]);
+        const { data: agora } = await admin
+          .from("gestor_log_dados")
+          .select("versao, atualizado_por_nome, atualizado_em")
+          .eq("chave", chave)
+          .maybeSingle();
+        return conflito(agora);
+      }
+    }
+    // a versão anterior fica no histórico (migration 185); sem a tabela, é apagada como antes
+    const guardou = await guardarVersao(admin, linha);
+    if (guardou) await podarVersoes(admin, storage, chave, caminho);
+    else if (atual && atual.caminho !== caminho) await storage.remove([atual.caminho]);
+    return NextResponse.json({ versao });
+  }
+
+  // uma versão guardada volta a valer: o arquivo é copiado como versão nova (a de agora continua no histórico)
+  if (p.acao === "restaurar") {
+    if (chave === "senha") return erro("A senha não tem histórico.");
+    const de = Number(p.versao);
+    if (!Number.isFinite(de) || de <= 0) return erro("Versão inválida.");
+    const { data: antiga, error: e1 } = await admin
+      .from(VERSOES)
+      .select("caminho, tamanho")
+      .eq("chave", chave)
+      .eq("versao", de)
+      .maybeSingle();
+    if (e1) return erro(semTabela(e1) ? "O histórico de versões ainda não foi instalado no app (migration 185)." : e1.message, semTabela(e1) ? 503 : 500);
+    if (!antiga) return erro("Esta versão não está mais guardada.", 404);
+    const versao = Date.now();
+    const caminho = `${pasta}/${versao}.json${antiga.caminho.endsWith(".gz") ? ".gz" : ""}`;
+    const { error: e2 } = await storage.copy(antiga.caminho, caminho);
+    if (e2) return erro("Não foi possível copiar a versão guardada: " + e2.message, 500);
+    const linha = {
+      chave,
+      versao,
+      caminho,
+      tamanho: antiga.tamanho,
+      atualizado_em: new Date().toISOString(),
+      atualizado_por: ctx.perfilId,
+      atualizado_por_nome: ctx.nome,
+    };
+    const { error: e3 } = await admin.from("gestor_log_dados").upsert(linha);
+    if (e3) {
+      await storage.remove([caminho]);
+      return erro(e3.message, 500);
+    }
+    await guardarVersao(admin, { ...linha, restaurada_de: de });
+    await podarVersoes(admin, storage, chave, caminho);
     return NextResponse.json({ versao });
   }
 
@@ -286,7 +462,11 @@ export async function POST(request: Request) {
       .maybeSingle();
     const { error } = await admin.from("gestor_log_dados").delete().eq("chave", chave);
     if (error) return erro(error.message, 500);
-    if (atual) await storage.remove([atual.caminho]);
+    // com o histórico, o arquivo fica guardado (dá para restaurar a base descartada por engano)
+    if (atual) {
+      const { data: guardada } = await admin.from(VERSOES).select("versao").eq("chave", chave).eq("caminho", atual.caminho).maybeSingle();
+      if (!guardada) await storage.remove([atual.caminho]);
+    }
     return NextResponse.json({ ok: true });
   }
 
