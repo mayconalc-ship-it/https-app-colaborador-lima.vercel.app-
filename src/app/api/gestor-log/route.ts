@@ -10,6 +10,7 @@ import {
 } from "@/lib/gestor-log-server";
 import { FrotaCheckNaoInstalado, painelFrota } from "@/lib/frota-check-server";
 import { hojeIso } from "@/lib/pesquisa";
+import { conferirPasse, entrarVales } from "@/lib/gestor-log-vales-login";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,9 @@ type Pedido = {
   rev?: unknown;
   nome?: unknown;
   base?: unknown;
+  cpf?: unknown;
+  senha?: unknown;
+  passe?: unknown;
 };
 
 /** Pasta dos arquivos da Frota no bucket do Gestor LOG (fora das pastas das chaves). */
@@ -113,6 +117,18 @@ export async function POST(request: Request) {
 
   // Check da Frota (25/11/2026, migration 184): o farol do bimestre de cada
   // revenda da pessoa, para a aba Frota > Check bimestral. Só leitura.
+  // aba Vales (03/12/2026): login próprio com o CPF e a senha do app, para cada lançamento levar quem fez (ver gestor-log-vales-login.ts)
+  if (p.acao === "valesEntrar") {
+    const r = await entrarVales(p.cpf, p.senha);
+    if ("erro" in r) return erro(r.erro, 400);   // 401 o Gestor LOG lê como "sessão do app expirou"
+    return NextResponse.json(r, { headers: { "cache-control": "no-store" } });
+  }
+  if (p.acao === "valesQuem") {
+    const d = conferirPasse(p.passe);
+    if (!d) return erro("Login da aba Vales vencido. Entre de novo.", 400);
+    return NextResponse.json(d, { headers: { "cache-control": "no-store" } });
+  }
+
   if (p.acao === "checkFrota") {
     const saida: Record<string, unknown> = {};
     for (const codigo of ctx.revendas) {
