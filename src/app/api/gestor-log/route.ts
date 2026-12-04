@@ -10,7 +10,7 @@ import {
 } from "@/lib/gestor-log-server";
 import { FrotaCheckNaoInstalado, painelFrota } from "@/lib/frota-check-server";
 import { hojeIso } from "@/lib/pesquisa";
-import { conferirPasse, entrarVales } from "@/lib/gestor-log-vales-login";
+import { conferirPasse, ehGodVales, entrarVales } from "@/lib/gestor-log-vales-login";
 
 export const dynamic = "force-dynamic";
 
@@ -126,7 +126,7 @@ export async function POST(request: Request) {
   if (p.acao === "valesQuem") {
     const d = conferirPasse(p.passe);
     if (!d) return erro("Login da aba Vales vencido. Entre de novo.", 400);
-    return NextResponse.json(d, { headers: { "cache-control": "no-store" } });
+    return NextResponse.json({ ...d, god: await ehGodVales(d.pid) }, { headers: { "cache-control": "no-store" } });
   }
 
   if (p.acao === "checkFrota") {

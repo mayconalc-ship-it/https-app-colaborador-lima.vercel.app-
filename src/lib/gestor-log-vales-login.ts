@@ -2,6 +2,7 @@ import { createHmac, createHash, timingSafeEqual } from "node:crypto";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cpfParaEmail, somenteDigitos } from "@/lib/auth-helpers";
+import { ehOwner } from "@/lib/acessos";
 
 /**
  * Login da aba Vales do Gestor LOG (03/12/2026, pedido do dono: Controle, Sup. Armazém e Coord. DU lançam na aba e é
@@ -45,7 +46,16 @@ export function conferirPasse(passe: unknown): PasseVales | null {
   }
 }
 
-export async function entrarVales(cpf: unknown, senha: unknown): Promise<({ passe: string } & PasseVales) | { erro: string }> {
+/**
+ * GOD da aba Vales (04/12/2026, pedido do dono: tratativa fechada só reabre com autorização do GOD). O dono do app é o GOD;
+ * conferido no cadastro a cada login e a cada abertura da aba (não fica gravado no passe: muda na hora se o papel mudar).
+ */
+export async function ehGodVales(pid: string): Promise<boolean> {
+  const { data } = await createAdminClient().from("profiles").select("role").eq("id", pid).maybeSingle();
+  return ehOwner(data?.role ?? undefined);
+}
+
+export async function entrarVales(cpf: unknown, senha: unknown): Promise<({ passe: string; god: boolean } & PasseVales) | { erro: string }> {
   const doc = somenteDigitos(String(cpf ?? ""));
   if (doc.length !== 11 || typeof senha !== "string" || !senha) return { erro: "Informe o CPF (11 números) e a senha do App Colaborador." };
   const cli = createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
@@ -53,7 +63,7 @@ export async function entrarVales(cpf: unknown, senha: unknown): Promise<({ pass
   });
   const { data, error } = await cli.auth.signInWithPassword({ email: cpfParaEmail(doc), password: senha });
   if (error || !data.user) return { erro: "CPF ou senha não conferem (é o mesmo login do App Colaborador)." };
-  const { data: perfil } = await createAdminClient().from("profiles").select("id, nome").eq("id", data.user.id).maybeSingle();
+  const { data: perfil } = await createAdminClient().from("profiles").select("id, nome, role").eq("id", data.user.id).maybeSingle();
   if (!perfil?.nome) return { erro: "Login sem cadastro no App Colaborador." };
-  return emitir(perfil.id, perfil.nome);
+  return { ...emitir(perfil.id, perfil.nome), god: ehOwner(perfil.role ?? undefined) };
 }

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="versao" content="03/12/2026 21:33">
-<title>Gestor LOG · versão 03/12/2026 21:33</title>
+<meta name="versao" content="03/12/2026 21:51">
+<title>Gestor LOG · versão 03/12/2026 21:51</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F5A524'/%3E%3Cpath d='M7 24 L13 15 L18.5 19.5 L25 8' fill='none' stroke='%23111827' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='24' r='2.8' fill='%23111827'/%3E%3Ccircle cx='25' cy='8' r='2.8' fill='%23111827'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
@@ -2380,9 +2380,6 @@ tr.vl-atraso td:first-child { box-shadow: inset 3px 0 0 var(--rv); }
 .vl-p-acao > input.campo { flex: 1; min-width: 240px; }
 .vl-vc { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tx-2); }
 .vl-vc input { width: 96px; }
-.btn.vl-bt-cobrar.on { background: var(--rv); border-color: var(--rv); color: var(--sup); }
-.btn.vl-bt-abonar.on { background: var(--ok); border-color: var(--ok); color: var(--sup); }
-.btn.vl-bt-trat.on { background: var(--azul); border-color: var(--azul); color: var(--sup); }
 .vl-rel p { font-size: 13px; margin: 6px 0 0; }
 .vl-carregar { margin-bottom: 14px; }
 .vl-carregar label.btn { cursor: pointer; }
@@ -2507,15 +2504,6 @@ tr.vl-atraso td:first-child { box-shadow: inset 3px 0 0 var(--rv); }
 .vl-raci-R { background: var(--navy); color: var(--sup); } .vl-raci-A { background: var(--ouro-2); color: var(--escuro); }
 .vl-raci-C { background: var(--azul-3); color: var(--navy); } .vl-raci-I { background: var(--bg); color: var(--tx-3); border: 1px solid var(--linha); }
 .vl-fx-and h4 small { font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 4px; }
-.vl-fx-aju { margin-top: 2px; padding: 6px 10px; border-radius: 8px; background: var(--rv-bg); border: 1px solid var(--rv-borda); display: flex; flex-direction: column; gap: 4px; }
-.vl-fx-ck { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--rv-esc); cursor: pointer; }
-.vl-fx-ck small { font-weight: 400; color: var(--tx-2); font-size: 12px; }
-.vl-fx-ajucampo { display: flex; gap: 6px; } .vl-fx-ajucampo[hidden] { display: none; }
-.vl-fx-ajucampo input { flex: 1; min-width: 0; }
-.vl-fx-div { font-size: 12px; color: var(--tx-2); margin-top: 2px; }
-.vl-fx-div b { color: var(--rv); font-variant-numeric: tabular-nums; }
-.vl-fx-h4l { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.vl-fx-h4l .vl-fx-quem { font-weight: 400; text-transform: none; letter-spacing: 0; }
 .vl-fx-bx { margin: 0; font-size: 12px; color: var(--tx-3); }
 
 /* classificar (03/12): cabeçalho clicável, seta na coluna escolhida */
@@ -2526,13 +2514,68 @@ table.tab th.ord:not(.on) .vl-seta::after { content: '↕'; color: var(--linha-2
 /* trava de gravação e tratativa na pauta (03/12) */
 .vl-gravando { opacity: .65; cursor: wait; }
 .vl-pauta-ok { border-left: 3px solid var(--ok-borda); background: var(--ok-bg); }
-.vl-p-ok { margin: 6px 0 0; font-size: 13px; color: var(--tx-2); }
-.vl-p-ok small { color: var(--tx-3); }
-.vl-p-cob { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; margin-top: 6px; }
-.vl-p-cob .vl-fx-aju { flex: 0 1 380px; }
-.vl-p-cob .vl-fx-parc { flex: 1 1 320px; }
-.vl-p-acao .btn.on { font-weight: 700; }
-.vl-fx-parc { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; font-size: 13px; }
+
+/* ---------- tratativa (04/12): rascunho até fechar, depois travada; o mesmo bloco na ficha e na pauta */
+.vl-tr { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.vl-tr-dec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.vl-tr-cob { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 8px; background: var(--rv-bg); border: 1px solid var(--rv-borda); }
+.vl-tr-l { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 12px; color: var(--tx-2); margin: 0; }
+.vl-tr-l > span { font-weight: 600; color: var(--rv-esc); }
+.vl-tr-l .campo { min-width: 0; width: 100%; }
+.vl-tr-pes { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.vl-tr-chip { display: inline-flex; align-items: center; gap: 2px; background: var(--sup); border: 1px solid var(--rv-borda); color: var(--tx); border-radius: 999px; padding: 0 3px 0 9px; font-size: 12px; font-weight: 600; line-height: 22px; }
+.vl-tr-chip.fixo { padding-right: 9px; background: var(--rv); border-color: var(--rv); color: var(--sup); }
+.vl-tr-x { border: 0; background: none; color: var(--tx-3); font-size: 15px; line-height: 1; padding: 1px 5px; cursor: pointer; border-radius: 999px; }
+.vl-tr-x:hover { color: var(--rv); background: var(--rv-bg); }
+.vl-tr-add { padding-top: 1px; padding-bottom: 1px; }
+.vl-tr-prev { margin: 0; font-size: 12px; color: var(--tx-2); }
+.vl-tr-prev:empty { display: none; }
+.vl-tr-prev b { color: var(--rv-esc); font-variant-numeric: tabular-nums; }
+.vl-tr-dica { margin: 0; font-size: 12px; color: var(--tx-3); }
+.vl-tr-trat { margin: 0; font-size: 12px; color: var(--azul); background: var(--info-bg); border-radius: 6px; padding: 5px 8px; }
+.vl-tr-fech { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); background: var(--sup-2); gap: 6px; }
+.vl-tr-fech.vl-tr-cobrar { border-color: var(--rv-borda); background: var(--rv-bg); }
+.vl-tr-fech.vl-tr-abonar { border-color: var(--ok-borda); background: var(--ok-bg); }
+.vl-tr-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vl-tr-tag { font-size: 12px; font-weight: 700; color: var(--navy); }
+.vl-tr-val { margin-left: auto; font-size: 17px; color: var(--navy); font-variant-numeric: tabular-nums; }
+.vl-tr-res { margin: 0; font-size: 13px; }
+.vl-tr-res b { font-variant-numeric: tabular-nums; }
+.vl-tr-obs-f { margin: 0; font-size: 12px; color: var(--tx-2); }
+.vl-tr-bts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vl-tr-reabre { margin-left: auto; font-size: 12px; }
+.vl-tr-reab { border-top: 1px dashed var(--linha-2); padding-top: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.vl-tr-reab p { margin: 0; font-size: 12px; }
+.vl-tr-reab blockquote { margin: 0; padding: 5px 8px; background: var(--sup); border-radius: 6px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vl-pick { position: absolute; z-index: 30; left: 0; right: 0; background: var(--sup); border: 1px solid var(--linha-2); border-radius: 10px; box-shadow: var(--sombra-2); padding: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 300px; }
+.vl-pick-l { list-style: none; margin: 0; padding: 0; max-height: 210px; overflow-y: auto; scrollbar-width: thin; }
+.vl-pick-l li[hidden] { display: none; }
+.vl-pick-l label { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+.vl-pick-l label:hover { background: var(--bg); }
+.vl-pick-l span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-pick-l small { color: var(--tx-3); font-size: 12px; }
+.vl-pick-vazio { margin: 0; font-size: 12px; color: var(--tx-2); }
+.vl-pick-pe { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--linha); padding-top: 6px; }
+.vl-pick-pe small { flex: 1; color: var(--tx-3); font-size: 12px; }
+.vl-tr-pauta { flex-direction: row; flex-wrap: wrap; align-items: flex-start; margin-top: 4px; }
+.vl-tr-pauta .vl-tr-dec { flex: 0 0 330px; }
+.vl-tr-pauta .vl-tr-cob { flex: 1 1 420px; }
+.vl-tr-fim { display: flex; flex-direction: column; gap: 8px; }
+.vl-tr-pauta .vl-tr-fim { flex: 1 1 220px; max-width: 300px; }
+.vl-tr-pauta .vl-tr-fim:has(.vl-tr-dica) { max-width: none; justify-content: center; min-height: 36px; }
+.vl-tr-pauta .vl-tr-dica { flex: 1; align-self: center; }
+.vl-tr-pauta .vl-tr-trat { flex: 1 1 100%; }
+.vl-tr-pauta.vl-tr-fech { flex-direction: column; }
+.vl-p-sai { display: block; margin-top: 4px; font-size: 12px; color: var(--tx-3); }
+.vl-gods-l { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.vl-gods-add { display: flex; gap: 8px; margin-top: 8px; }
+.vl-gods-add select { width: 260px; }
+/* tabelas de vales (04/12): uma linha por vale, sem quebrar nome/data/motivo; "Por quê" é o único texto que quebra */
+.vl-tab td, .vl-tab th { white-space: nowrap; }
+.vl-tab td.vl-c-pq { white-space: normal; min-width: 140px; }
+.vl-tab .vl-itens { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.vl-tab td.vl-c-com small { display: inline-block; max-width: 90px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.vl-tab-acao .vl-c-et { display: none; }
  /* ---------- ANS da roteirização (app-ans.js) */
 .ans-card { padding-bottom: 16px; }
 .ans-cab { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
@@ -2756,7 +2799,7 @@ small { font-size: max(12px, .83em); }
   <button data-aba="parametros">Parâmetros</button>
   <button data-aba="ajuda">Ajuda</button>
   <div class="ml-rodape">
-    <div class="marca"><img class="logo" src="data:image/png;base64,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" alt="Cervejaria Ambev Lima"><small class="versao" aria-label="Versão do sistema: 03/12/2026 21:33">versão<br>03/12 21:33</small></div>
+    <div class="marca"><img class="logo" src="data:image/png;base64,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" alt="Cervejaria Ambev Lima"><small class="versao" aria-label="Versão do sistema: 03/12/2026 21:51">versão<br>03/12 21:51</small></div>
   </div>
 </nav>
 <div class="faixa-pasta" id="faixa-pasta" hidden></div>
@@ -18300,7 +18343,7 @@ function foCkLigar(el) {
 // Bases: 'vales:<rev>' (relatórios) e 'valesOc:<rev>' (análise, comentários, decisão, execução, justificativas).
 // Prefixo exclusivo vl/VL, classes vl-, data-vl* (conferido contra os outros app-*.js em 03/12).
 
-const VL = { dados: {}, oc: {}, sub: 'painel', de: undefined, ate: null, etapa: '', dec: '', pmx: '', mo: '', q: '', metric: 'n', acResp: '', fsv: ['pend'], dupF: ['pend'], limite: 300, rasc: {}, sel: {}, pautaFica: new Set(), gravando: false };
+const VL = { dados: {}, oc: {}, sub: 'painel', de: undefined, ate: null, etapa: '', dec: '', pmx: '', mo: '', q: '', metric: 'n', acResp: '', fsv: ['pend'], dupF: ['pend'], limite: 300, rt: {}, sel: {}, pautaFica: new Set(), gravando: false };
 // papel do último comentário (fica no navegador: quem é do Controle não precisa escolher toda vez)
 const vlPapelPadrao = () => { try { return localStorage.getItem('vlPapel') || 'ctrl'; } catch (e) { return 'ctrl'; } };
 const VL_ESP = new Set([6, 11, 31, 60]);
@@ -18314,6 +18357,7 @@ const VL_ET = [
 ];
 const VL_ETC = Object.fromEntries(VL_ET.map(e => [e.k, e]));
 const VL_DEC = { COBRAR: 'Cobrar', ABONAR: 'Abonar', TRAT: 'Em tratamento' };
+const VL_MOT_CURTO = { '01': 'Financeiro', '03': 'Falta PCF', '04': 'Falta física', '05': 'Falta PCF', '06': 'Refugo', '08': 'Nota / devol.' };
 const VL_MOT = { '01': 'Financeiro (recebimento)', '03': 'Falta na PCF (WMS)', '04': 'Falta física', '05': 'Falta na PCF (WMS)', '06': 'Refugo / outros', '08': 'Nota / devolução' };
 const VL_PAPEL = { ctrl: 'Controle de Estoque', sup: 'Sup. Armazém', du: 'Coord. DU' };
 const VL_FORMA = { abono: 'Abono lançado no Promax (COF)', folha: 'Desconto em folha / pago pelo colaborador', frete: 'Desconto no frete', pago: 'Pago pelo colaborador', parcial: 'Cobrança parcial + abono do resto', cobrado: 'Cobrado (planilha da reunião)' };
@@ -18324,6 +18368,8 @@ const vlN = s => E.semAcento(String(s == null ? '' : s)).toUpperCase().replace(/
 const vlNum = v => { if (typeof v === 'number') return v; const x = E.numBR(String(v == null ? '' : v).trim().replace(/^\+/, '')); return Number.isFinite(x) ? x : 0; };
 const vlInt = v => { const s = String(v == null ? '' : v).replace(/\D/g, ''); return s ? +s : 0; };
 const vlDia = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? E.diaDe(+m[3], +m[2], +m[1]) : null; };
+// aviso da aba: um de cada vez (o novo substitui o anterior, sem empilhar um sobre o outro)
+const vlToast = (msg, ms) => { if (typeof document !== 'undefined' && document.querySelectorAll) document.querySelectorAll('.toast:not(.com-acao)').forEach(t => t.remove()); toast(msg, ms); };
 const vlRs = (x, d = 0) => 'R$ ' + fmt(x || 0, d);
 // LOGIN DA ABA (03/12/2026, pedido do dono: Controle, Sup. Armazém e Coord. DU lançam aqui e é preciso saber QUEM lançou,
 // mesmo com o Gestor LOG aberto no computador de outra pessoa). Só na versão online: CPF e senha do App Colaborador,
@@ -18336,13 +18382,13 @@ const vlQuem = () => VL.login ? { por: VL.login.nome, pid: VL.login.pid } : { po
 const VL_PASSE = 'vlPasse';
 function vlPasseLido() { try { return localStorage.getItem(VL_PASSE) || sessionStorage.getItem(VL_PASSE) || ''; } catch (e) { return ''; } }
 function vlPasseGravar(passe, lembrar) { try { localStorage.removeItem(VL_PASSE); sessionStorage.removeItem(VL_PASSE); (lembrar ? localStorage : sessionStorage).setItem(VL_PASSE, passe); } catch (e) { } }
-function vlSair() { try { localStorage.removeItem(VL_PASSE); sessionStorage.removeItem(VL_PASSE); } catch (e) { } VL.login = null; VL.loginVisto = true; VL.rasc = {}; VL.sel = {}; }
+function vlSair() { try { localStorage.removeItem(VL_PASSE); sessionStorage.removeItem(VL_PASSE); } catch (e) { } VL.login = null; VL.loginVisto = true; VL.rt = {}; VL.sel = {}; }
 // confere o passe guardado (uma vez por abertura do programa); falhou = pede o login
 async function vlConferirLogin() {
   if (VL.login || VL.loginVisto) return;
   VL.loginVisto = true;
   const passe = vlPasseLido(); if (!passe) return;
-  try { const d = await nuvemApi('valesQuem', { passe }); VL.login = { nome: d.nome, pid: d.pid, exp: d.exp }; }
+  try { const d = await nuvemApi('valesQuem', { passe }); VL.login = { nome: d.nome, pid: d.pid, exp: d.exp, god: !!d.god }; }
   catch (e) { vlSair(); VL.loginErro = e.message; }
 }
 function vlLoginHtml() {
@@ -18361,9 +18407,9 @@ function vlLigarLogin(el) {
     b.disabled = true; b.textContent = 'Conferindo…';
     try {
       const d = await nuvemApi('valesEntrar', { cpf: c, senha });
-      VL.login = { nome: d.nome, pid: d.pid, exp: d.exp }; VL.loginErro = ''; vlPasseGravar(d.passe, lembrar);
+      VL.login = { nome: d.nome, pid: d.pid, exp: d.exp, god: !!d.god }; VL.loginErro = ''; vlPasseGravar(d.passe, lembrar);
       if (lembrar && window.PasswordCredential && navigator.credentials) { try { await navigator.credentials.store(new window.PasswordCredential({ id: c, password: senha, name: d.nome })); } catch (e) { } }
-      toast('Lançando como ' + d.nome + '.');
+      vlToast('Lançando como ' + d.nome + '.');
     } catch (e) { VL.loginErro = e.message; }
     renderVales();
   };
@@ -18543,10 +18589,10 @@ function vlCarga(rev, x) {
 }
 async function vlCarregarArquivos(files) {
   const itens = [...files].filter(f => /\.(csv|txt|xlsx)$/i.test(f.name)).map(file => ({ file }));
-  if (!itens.length) { toast('Escolha a 03.05.26, a 12.06.01, a prestação de conta física do WMS ou as planilhas da reunião.', 6000); return; }
+  if (!itens.length) { vlToast('Escolha a 03.05.26, a 12.06.01, a prestação de conta física do WMS ou as planilhas da reunião.', 6000); return; }
   await carregando('Lendo os relatórios de vales…');
   let r; try { r = await vlProcessar(itens, S.rev); } finally { pronto(); }
-  toast(r.msgs.join(' · ') || 'Nada novo.', 9000);
+  vlToast(r.msgs.join(' · ') || 'Nada novo.', 9000);
   if (S.aba === 'vales') renderVales();
 }
 // relatório recebido pela pasta do servidor ou pelo "Enviar relatórios"
@@ -18555,7 +18601,7 @@ async function nuvemEntradaVales(itens) {
   let r;
   try { r = { msgs: [] }; for (const rev of [...new Set(itens.map(x => x.rev || S.rev))]) { const q = await vlProcessar(itens.filter(x => (x.rev || S.rev) === rev).map(x => ({ file: x.file, rev })), rev); r.msgs.push(...q.msgs); } await nuvemEntradaFeita(itens); }
   finally { pronto(); }
-  if (r.msgs.length) toast('Vales: ' + r.msgs.join(' · '), 8000);
+  if (r.msgs.length) vlToast('Vales: ' + r.msgs.join(' · '), 8000);
   if (S.aba === 'vales') renderVales();
 }
 
@@ -18667,9 +18713,10 @@ function vlAcoes(rev) {
   const add = (resp, x, motivo) => out.push({ resp, x, motivo });
   const nC = vlNomesArea(rev, 'ctrl') || 'Controle', nS = vlNomesArea(rev, 'sup') || 'Sup. Armazém', nD = vlNomesArea(rev, 'du') || 'Coord. DU';
   for (const x of L) {
+    if (x.t.reab) add('god', x, `${vlPrimeiro(x.t.reab.por)} pediu: ${x.t.reab.txt}`);
     if (x.etapa === 'reuniao') { if (!x.temCtrl) add('ctrl', x, 'sem análise de ' + nC); add('reuniao', x, x.atraso ? `sem decisão há ${x.dias} d` : 'na pauta'); }
     if (x.etapa === 'trat' && x.atraso) add('reuniao', x, `em tratamento há ${x.dias} d`);
-    if (x.etapa === 'executar') add(x.dec === 'ABONAR' ? 'abono' : 'cobranca', x, `decidido ${VL_DEC[x.dec].toLowerCase()} há ${x.dias} d${x.dec === 'COBRAR' && x.t.aju ? ' · metade com o ajudante ' + vlPrimeiro(x.t.aju.nome) : ''}`);
+    if (x.etapa === 'executar') add(x.dec === 'ABONAR' ? 'abono' : 'cobranca', x, `decidido ${VL_DEC[x.dec].toLowerCase()} há ${x.dias} d${x.dec === 'COBRAR' && x.t.aju ? ' · dividido com ' + vlAjuLista(x.t).map(p => vlPrimeiro(p.nome)).join(', ') : ''}`);
     if (x.etapa === 'baixa' && x.atraso) add('baixa', x, `executado há ${x.dias} d e aberto no Promax`);
     if (x.etapa === 'reuniao' && !x.temSup) add('sup', x, 'na pauta sem comentário de ' + nS);
     if (x.etapa === 'reuniao' && !x.temDu) add('du', x, 'na pauta sem comentário de ' + nD);
@@ -18677,6 +18724,7 @@ function vlAcoes(rev) {
   return out;
 }
 const VL_RESP = [
+  ['god', 'GOD: autorizar reabertura', 'Tratativas fechadas com pedido de reabertura. Abra o vale, leia a justificativa e autorize ou recuse. Autorizada, a decisão e a execução saem (ficam guardadas no andamento) e o vale volta para decidir.'],
   ['abono', 'COF / Financeiro: lançar abono', 'Decidido ABONAR e o título segue aberto no Promax. Lance o abono, marque os vales na lista e clique em "Abono lançado" (vários de uma vez).'],
   ['cobranca', 'RH / Frete: cobrar', 'Decidido COBRAR e ainda sem execução. Marque os vales já descontados ou pagos e clique na forma (vários de uma vez).'],
   ['baixa', 'Financeiro: dar baixa', 'Execução registrada (abono ou cobrança) e o título continua aberto na 12.06.01 depois do prazo.'],
@@ -18690,7 +18738,7 @@ function vlHtml(rev) {
   vlPeriodoPadrao();
   const ac = vlAcoes(rev), nPauta = vlFiltrados(rev).filter(x => x.etapa === 'reuniao' || x.etapa === 'trat').length;
   const nFsv = vlFaltasSemVale(rev).filter(x => !x.j).length, nDup = vlDuplicados(rev).filter(x => !x.j).length;
-  const nAc = new Set(ac.filter(a => ['abono', 'cobranca', 'baixa', 'reuniao'].includes(a.resp)).map(a => a.x.v.n)).size;
+  const nAc = new Set(ac.filter(a => ['god', 'abono', 'cobranca', 'baixa', 'reuniao'].includes(a.resp)).map(a => a.x.v.n)).size;
   const subs = [['painel', 'Painel'], ['acao', 'Precisa de ação', nAc || null, true], ['pauta', 'Reunião', nPauta || null], ['lista', 'Vales'], ['wms', 'Falta sem vale', nFsv || null, true], ['dup', 'Duplicados', nDup || null, true], ['rel', 'Relatórios'], ['fluxo', 'Fluxograma']];
   if (!subs.some(s => s[0] === VL.sub)) VL.sub = 'painel';
   // 03/12 (pedido do dono): Falta sem vale e Duplicados saem do título e abrem pelo quadro Conferência do Painel
@@ -18728,7 +18776,7 @@ function vlPainelHtml(rev) {
     ${vlKpi('Baixados', fmt(bx.length, 0), `${vlRs(vlSoma(bx, x => x.v.valor))}${tm.length ? ' · ' + fmt(tm.reduce((a, b) => a + b, 0) / tm.length, 0) + ' d em média' : ''}`, '', 'lista|baixado')}
   </div>`;
   // funil
-  const fun = [['Gerados', L], ['Com decisão', L.filter(x => x.dec)], ['Executados', L.filter(x => x.t.ex)], ['Baixados', bx]];
+  const fun = [['Gerados', L], ['Com decisão', L.filter(x => x.dec)], ['Executados', L.filter(x => x.t.ex || (x.dec && x.etapa === 'baixado'))], ['Baixados', bx]];
   const fMax = Math.max(1, L.length);
   const funil = `<div class="card"><h3>${h3i('Do retorno à baixa', 'Quantos vales passaram por cada etapa. Baixado = o título saiu da 12.06.01 (com ou sem decisão da reunião).')}</h3><div class="vl-funil">${fun.map(([t, X]) => `<div class="vl-fun-l"><span>${t}</span><div class="vl-fun-b"><i style="width:${(X.length / fMax * 100).toFixed(1)}%"></i></div><b>${fmt(X.length, 0)}</b><small>${fmt(X.length / fMax * 100, 0)}% · ${vlRs(vlSoma(X, x => x.v.valor))}</small></div>`).join('')}</div><p class="nota">${fmt(bx.filter(x => !x.dec).length, 0)} baixados sem decisão registrada · ${decNb.length ? `<b class="vl-rv">${fmt(decNb.length, 0)} decididos ainda abertos (${vlRs(vlSoma(decNb, x => x.pend))})</b>` : 'nenhum decidido em aberto'}</p></div>`;
   // por mês
@@ -18786,9 +18834,9 @@ function vlItensCel(x) {
 }
 function vlLinhaTab(x, extra, antes) {
   const v = x.v, ck = b => b ? '<span class="vl-ok">✓</span>' : '<span class="vl-falta">—</span>';
-  return `<tr class="clic${x.atraso ? ' vl-atraso' : ''}" data-vlficha="${v.n}">${antes || ''}<td><b>${v.n}</b></td><td>${esc(E.fmtDia(v.emi))}</td><td>${v.mapa || ''}</td><td>${esc(v.nmot)}</td><td><small>${esc(v.mo)} · ${esc(VL_MOT[v.mo] || '')}</small></td><td class="num">${fmt(v.valor, 2)}</td><td class="num">${x.pmx === 'aberto' ? fmt(x.pend, 2) : x.pmx === 'baixado' ? '<small>baixado</small>' : '?'}</td><td>${vlItensCel(x)}</td><td>${vlChipDec(x.dec)}${x.dec === 'COBRAR' && x.t.aju ? ' <small>+ ajudante</small>' : ''}</td><td>${vlChipEt(x)}</td><td><small>${esc(vlQuemComentou(x)) || '<span class="vl-falta">—</span>'}</small></td>${extra || ''}</tr>`;
+  return `<tr class="clic${x.atraso ? ' vl-atraso' : ''}" data-vlficha="${v.n}">${antes || ''}<td><b>${v.n}</b></td><td>${esc(E.fmtDia(v.emi))}</td><td>${v.mapa || ''}</td><td>${esc(v.nmot)}</td><td class="vl-c-mo"><small>${esc(v.mo)} · ${esc(VL_MOT_CURTO[v.mo] || VL_MOT[v.mo] || '')}</small></td><td class="num">${fmt(v.valor, 2)}</td><td class="num">${x.pmx === 'aberto' ? fmt(x.pend, 2) : x.pmx === 'baixado' ? '<small>baixado</small>' : '?'}</td><td>${vlItensCel(x)}</td><td>${vlChipDec(x.dec)}${x.dec === 'COBRAR' && x.t.aju ? ` <small>+${vlAjuLista(x.t).length}</small>` : ''}${x.t.reab ? ' <small class="vl-rv">reabrir?</small>' : ''}</td><td class="vl-c-et">${vlChipEt(x)}</td><td class="vl-c-com"><small>${esc(vlQuemComentou(x)) || '<span class="vl-falta">—</span>'}</small></td>${extra || ''}</tr>`;
 }
-const VL_TAB_CAB = `<th>Vale</th><th>Emissão</th><th>Mapa</th><th>Motorista / ajudante</th><th>Motivo</th><th class="num">Valor</th><th class="num">Aberto Promax</th><th>${h3i('Produtos / ativos', 'O que faltou no mapa do vale na prestação de conta física (PCF) do WMS, maior falta primeiro. O vale pode cobrir só parte dessa falta. Vale financeiro (motivo 01, 06, 08) não tem item; "sem PCF do mês" = carregue a PCF daquele mês (PCF_MM.csv na pasta Vale do servidor).')}</th><th>Decisão</th><th>Etapa</th><th>${h3i('Comentários', 'Quem já comentou o vale (primeiro nome). "planilha" = veio da planilha da reunião.')}</th>`;
+const VL_TAB_CAB = `<th>Vale</th><th>Emissão</th><th>Mapa</th><th>Motorista / ajudante</th><th>Motivo</th><th class="num">Valor</th><th class="num">Em aberto</th><th>${h3i('Produtos / ativos', 'O que faltou no mapa do vale na prestação de conta física (PCF) do WMS, maior falta primeiro. O vale pode cobrir só parte dessa falta. Vale financeiro (motivo 01, 06, 08) não tem item; "sem PCF do mês" = carregue a PCF daquele mês (PCF_MM.csv na pasta Vale do servidor).')}</th><th>Decisão</th><th class="vl-c-et">Etapa</th><th class="vl-c-com">${h3i('Comentários', 'Quem já comentou o vale (primeiro nome). "planilha" = veio da planilha da reunião.')}</th>`;
 const vlOrdem = (a, b) => ['executar', 'baixa', 'reuniao', 'trat', 'baixado'].indexOf(a.etapa) - ['executar', 'baixa', 'reuniao', 'trat', 'baixado'].indexOf(b.etapa) || (b.dias || 0) - (a.dias || 0) || a.v.n - b.v.n;
 function vlListaHtml(rev) {
   const L = vlOrdTab(vlFiltrados(rev).sort(vlOrdem)), mostra = L.slice(0, VL.limite);
@@ -18802,8 +18850,8 @@ function vlAcaoHtml(rev) {
     const X = vlOrdTab(A.filter(a => a.resp === k).sort((a, b) => (b.x.dias || 0) - (a.x.dias || 0)), a => a.x); if (!X.length) return '';
     const lim = fLista(VL.acResp).includes(k) ? X : X.slice(0, 15), lote = vlPode() && (k === 'abono' || k === 'cobranca');
     const sel = VL.sel[k] || (VL.sel[k] = new Set()), nSel = lim.filter(a => sel.has(a.x.v.n)).length;
-    const barra = lote ? `<div class="vl-lote" data-vllote="${k}"><span>${nSel ? `<b>${nSel}</b> marcado(s) · ${vlRs(vlSoma(lim.filter(a => sel.has(a.x.v.n)), a => a.x.pend || a.x.v.valor), 2)}` : 'Marque os vales já resolvidos e registre todos de uma vez:'}</span>${(k === 'abono' ? ['abono'] : ['folha', 'frete']).map(f => `<button class="btn peq${k === 'abono' ? ' pri' : ''}" data-vlexlote="${k}|${f}"${nSel ? '' : ' disabled'}>${esc(VL_FORMA_CURTA[f])}</button>`).join('')}<input class="campo" data-vlexlobs="${k}" placeholder="Obs. (opcional): nº do termo, mês da folha…"></div>` : '';
-    return `<div class="card"><div class="vl-bloco-cab"><h3>${h3i(`${esc(t)} · ${X.length} · ${vlRs(vlSoma(X, a => a.x.pend || a.x.v.valor))}`, info)}</h3>${!fLista(VL.acResp).includes(k) && X.length > 15 ? `<button class="link" data-vlresp="${k}">ver os ${X.length}</button>` : ''}</div>${barra}<div class="tab-wrap"><table class="tab vl-tab"><thead><tr>${lote ? `<th class="vl-ck"><input type="checkbox" aria-label="Marcar todos" data-vlseltodos="${k}"${nSel && nSel === lim.length ? ' checked' : ''}></th>` : ''}${VL_TAB_CAB}<th>Por quê</th></tr></thead><tbody>${lim.map(a => vlLinhaTab(a.x, `<td><small>${esc(a.motivo)}</small></td>`, lote ? `<td class="vl-ck"><input type="checkbox" aria-label="Marcar o vale ${a.x.v.n}" data-vlsel="${k}|${a.x.v.n}"${sel.has(a.x.v.n) ? ' checked' : ''}></td>` : '')).join('')}</tbody></table></div></div>`;
+    const barra = lote ? `<div class="vl-lote" data-vllote="${k}"><span>${nSel ? `<b>${nSel}</b> marcado(s) · ${vlRs(vlSoma(lim.filter(a => sel.has(a.x.v.n)), a => a.x.pend || a.x.v.valor), 2)}` : 'Marque os vales já resolvidos e registre todos de uma vez:'}</span>${(k === 'abono' ? ['abono'] : ['folha', 'frete']).map(f => `<button class="btn peq${k === 'abono' ? ' pri' : ''}" data-vlexlote="${k}|${f}"${nSel ? '' : ' disabled'}>${esc(VL_FORMA_CURTA[f])}</button>`).join('')}<input class="campo" data-vlexlobs="${k}" placeholder="Obs. (opcional)"></div>` : '';
+    return `<div class="card"><div class="vl-bloco-cab"><h3>${h3i(`${esc(t)} · ${X.length} · ${vlRs(vlSoma(X, a => a.x.pend || a.x.v.valor))}`, info)}</h3>${!fLista(VL.acResp).includes(k) && X.length > 15 ? `<button class="link" data-vlresp="${k}">ver os ${X.length}</button>` : ''}</div>${barra}<div class="tab-wrap"><table class="tab vl-tab vl-tab-acao"><thead><tr>${lote ? `<th class="vl-ck"><input type="checkbox" aria-label="Marcar todos" data-vlseltodos="${k}"${nSel && nSel === lim.length ? ' checked' : ''}></th>` : ''}${VL_TAB_CAB}<th>Por quê</th></tr></thead><tbody>${lim.map(a => vlLinhaTab(a.x, `<td class="vl-c-pq"><small>${esc(a.motivo)}</small></td>`, lote ? `<td class="vl-ck"><input type="checkbox" aria-label="Marcar o vale ${a.x.v.n}" data-vlsel="${k}|${a.x.v.n}"${sel.has(a.x.v.n) ? ' checked' : ''}></td>` : '')).join('')}</tbody></table></div></div>`;
   }).join('');
   void chipsVelho; void cont;
   return `<div class="vl-acoes-bt"><button class="btn peq" id="vl-ac-csv">Baixar CSV da lista</button></div>` + (grupos || '<div class="card"><p class="vazio">Nada pendente com esses filtros.</p></div>');
@@ -18818,9 +18866,9 @@ function vlPautaHtml(rev) {
     const fica = VL.pautaFica.has(rev + ':' + v.n) && x.t.dec && x.etapa !== 'reuniao' && x.etapa !== 'trat';
     return `<div class="vl-pauta${x.atraso && !fica ? ' vl-atraso' : ''}${fica ? ' vl-pauta-ok' : ''}"><div class="vl-p-cab"><b class="clic" data-vlficha="${v.n}">Vale ${v.n}</b><span>${esc(E.fmtDia(v.emi))} · mapa ${v.mapa || '—'} · ${esc(v.nmot)}</span><span class="esp"></span>${vlChipEt(x)}<b class="vl-p-val">${vlRs(v.valor, 2)}</b></div>
       <div class="vl-p-info"><span><small>Histórico</small>${esc(v.hist || '—')}</span><span><small>WMS do mapa</small>${wms}</span>${['ctrl', 'sup', 'du'].map(k => ult(k)).filter(Boolean).sort((a, b) => a.em - b.em).map(c => `<span><small>${esc(c.por)}</small>${esc(c.txt)}</span>`).join('')}</div>
-      ${pode ? `<div class="vl-p-acao"><input class="campo" data-vlobs="${v.n}" value="${esc((VL.rasc[v.n] || {}).obs || '')}" placeholder="Análise do Controle (opcional; grava junto com a decisão)"><label class="vl-vc">Valor a cobrar <input class="campo" type="number" step="0.01" min="0" data-vlvc="${v.n}" value="${(VL.rasc[v.n] || {}).vc != null ? esc(VL.rasc[v.n].vc) : x.t.dec && x.t.dec.vc != null ? x.t.dec.vc : ''}" placeholder="${fmt(v.valor, 2)}"></label>${['COBRAR', 'ABONAR', 'TRAT'].map(d => `<button class="btn vl-bt-${d.toLowerCase()}${x.dec === d ? ' on' : ''}" data-vldec="${v.n}|${d}">${x.dec === d ? '✓ ' : ''}${VL_DEC[d]}</button>`).join('')}</div>` : ''}${fica ? `<p class="vl-p-ok">✓ Decidido: <b>${esc(VL_DEC[x.t.dec.v])}</b> · ${esc(vlPrimeiro(x.t.dec.por))} · ${esc(prDataHora(x.t.dec.em))} <small>· sai da pauta quando você trocar de aba</small></p>` : ''}${x.dec === 'COBRAR' ? `<div class="vl-p-cob" data-vlcob="${v.n}">${vlCobrancaHtml(rev, v.n, pode)}</div>` : ''}</div>`;
+      <div data-vltr="${v.n}" data-vltr-onde="pauta">${vlTratHtml(rev, v.n, 'pauta')}</div>${fica ? '<small class="vl-p-sai">Fica aqui até você trocar de aba.</small>' : ''}</div>`;
   }).join('');
-  return `<div class="card"><div class="vl-bloco-cab"><h3>${h3i(`Pauta da reunião · ${L.filter(x => x.etapa === 'reuniao' || x.etapa === 'trat').length} vales · ${vlRs(vlSoma(L.filter(x => x.etapa === 'reuniao' || x.etapa === 'trat'), x => x.v.valor))}`, 'Vales sem decisão e em tratamento, do mais antigo para o mais novo. A decisão fica gravada aqui (quem e quando) e o vale segue para a execução. Prazo para decidir: ' + VL_PRAZO.reuniao + ' dias da emissão; em tratamento: ' + VL_PRAZO.trat + ' dias.')}</h3><button class="btn peq" id="vl-pauta-csv">Baixar pauta (CSV)</button><button class="btn peq" id="vl-ata-csv">Ata: decisões de hoje (CSV)</button></div>${linhas || '<p class="vazio">Nada na pauta com esses filtros.</p>'}</div>`;
+  return `<div class="card"><div class="vl-bloco-cab"><h3>${h3i(`Pauta da reunião · ${L.filter(x => x.etapa === 'reuniao' || x.etapa === 'trat').length} vales · ${vlRs(vlSoma(L.filter(x => x.etapa === 'reuniao' || x.etapa === 'trat'), x => x.v.valor))}`, 'Vales sem decisão e em tratamento, do mais antigo para o mais novo. Escolha a decisão, o valor, os colaboradores e as parcelas: nada é gravado até clicar em Fechar tratativa. Fechada, ela fica travada (só o GOD autoriza reabrir) e o vale segue para a execução. Prazo para decidir: ' + VL_PRAZO.reuniao + ' dias da emissão; em tratamento: ' + VL_PRAZO.trat + ' dias.')}</h3><button class="btn peq" id="vl-pauta-csv">Baixar pauta (CSV)</button><button class="btn peq" id="vl-ata-csv">Ata: decisões de hoje (CSV)</button></div>${linhas || '<p class="vazio">Nada na pauta com esses filtros.</p>'}</div>`;
 }
 function vlWmsHtml(rev) {
   const D = VL.dados[rev];
@@ -18903,11 +18951,19 @@ function vlFluxoSvg(rev) {
   <g class="vl-fl-n"><rect x="232" y="292" width="40" height="20" rx="10"/><text x="252" y="306">${fmt(nFim, 0)}</text></g>
   </svg>`;
 }
+// quem autoriza reabertura (04/12): o dono do app (vem do servidor no login) e quem ele indicar aqui, entre as pessoas que já
+// entraram na aba (valesOc.gods = { pid: { nome, em, por } }). Só o dono muda a lista.
+function vlGodsHtml(rev) {
+  const O = VL.oc[rev], G = O.gods || {}, P = O.pessoas || {}, dono = !!(VL.login && VL.login.god);
+  const nomes = Object.entries(G).map(([pid, g]) => `<span class="vl-tr-chip">${esc(g.nome)}${dono ? `<button type="button" class="vl-tr-x" data-vlgodtira="${esc(pid)}" aria-label="Tirar ${esc(g.nome)}">×</button>` : ''}</span>`).join('');
+  const ops = Object.entries(P).filter(([pid]) => !G[pid] && !(VL.login && pid === VL.login.pid)).map(([pid, p]) => [pid, p.nome]).sort((a, b) => a[1].localeCompare(b[1]));
+  return `<div class="card vl-gods"><h3>${h3i('Quem autoriza reabrir uma tratativa', 'Tratativa fechada não volta. Se for preciso mudar, quem lançou pede a reabertura com a justificativa e o GOD autoriza ou recusa (aparece em Precisa de ação). O dono do app sempre autoriza e pode indicar outras pessoas aqui.')}</h3><p class="vl-gods-l"><span class="vl-tr-chip fixo">GOD (dono do app)</span>${nomes}</p>${dono && ops.length ? `<div class="vl-gods-add"><select class="campo" id="vl-god-sel" aria-label="Pessoa"><option value="">Indicar outra pessoa…</option>${ops.map(([pid, nm]) => `<option value="${esc(pid)}">${esc(nm)}</option>`).join('')}</select><button type="button" class="btn peq" id="vl-god-add">Indicar</button></div>` : ''}</div>`;
+}
 function vlFluxoHtml(rev) {
   const leg = `<div class="vl-fl-leg"><span><i class="vl-fl-badge"></i> vales nesse passo hoje (todos os vales, sem o filtro de período)</span><span>Prazos: reunião ${VL_PRAZO.reuniao} dias · em tratamento ${VL_PRAZO.trat} · execução ${VL_PRAZO.executar} · baixa ${VL_PRAZO.baixa}</span></div>`;
   const fases = [
     ['Antes da reunião', [['Vale gerado (03.05.26 + PCF do WMS)', 'I', 'I', '', '', '', ''], ['Análise da falta e evidência', 'R', 'C', 'C', '', '', 'I'], ['Comentário na ficha do vale', 'C', 'R', 'R', '', '', '']]],
-    ['Reunião', [['Decisão: Cobrar, Abonar ou Em tratamento', 'R', 'R', 'A', '', '', 'I'], ['Em tratamento: trazer o que falta', 'R', 'R', 'A', '', '', '']]],
+    ['Reunião', [['Decisão: Cobrar, Abonar ou Em tratamento', 'R', 'R', 'A', '', '', 'I'], ['Em tratamento: trazer o que falta', 'R', 'R', 'A', '', '', ''], ['Fechar a tratativa (trava; não volta)', 'R', 'C', 'A', '', '', 'I'], ['Reabrir tratativa fechada (pedido com justificativa)', 'R', 'R', 'R', 'C', '', 'A']]],
     ['Execução', [['Abono no Promax', 'I', '', 'A', 'R', '', ''], ['Termo e desconto em folha / pago (CLT)', 'I', 'R', 'A', '', 'R', ''], ['Desconto no frete (freteiro)', 'I', 'C', 'A', 'R', '', '']]],
     ['Baixa e acompanhamento', [['Baixa do título no Promax', 'I', '', 'A', 'R', 'C', 'I'], ['Acompanhar prazos (Gestor LOG)', 'R', 'C', 'A', 'C', '', 'I']]],
   ];
@@ -18915,6 +18971,7 @@ function vlFluxoHtml(rev) {
   const raci = fases.map(([f, L], i) => `<details class="pr-rec vl-raci-f" ${prRecAttr('vl-raci-' + i)}><summary><h4>${esc(f)} <small>${L.length} etapa${L.length > 1 ? 's' : ''}</small></h4></summary>
     <div class="tab-wrap"><table class="tab vl-raci-tab">${cab}<tbody>${L.map(l => `<tr>${l.map((c, j) => j ? `<td class="vl-raci"><span class="vl-raci-${c || 'x'}">${c || ''}</span></td>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`).join('');
   return `<details class="card pr-rec" ${prRecAttr('vl-fluxo')}><summary><h3>${h3i('Fluxo do vale', 'Desenho do processo com os prazos propostos em 03/12/2026 a partir do fluxograma padrão (Fluxograma Tratativa Vales padrão.xlsx), que não tinha passo de baixa nem caminho para freteiro. O número em cada passo é quantos vales estão nele hoje.')}</h3></summary>${leg}<div class="vl-fl-wrap">${vlFluxoSvg(rev)}</div></details>
+  ${vlGodsHtml(rev)}
   <details class="card pr-rec" ${prRecAttr('vl-raci')}><summary><h3>RACI</h3></summary>${raci}<p class="nota">R = executa · A = responde pelo resultado · C = consultado · I = informado</p></details>`;
 }
 
@@ -18929,14 +18986,30 @@ function vlEventos(rev, x) {
   ev.push({ em: vlDiaMs(v.emi), dia: v.emi, cor: 'cinza', tit: `Vale gerado no Promax · ${vlRs(v.valor, 2)}`, txt: v.hist, sub: `${v.mo} · ${VL_MOT[v.mo] || ''}` });
   const npl = (VL.oc[rev] && VL.oc[rev].nomesPl) || {};
   for (const k of [...Object.keys(VL_PAPEL), 'outro']) (t[k] || []).forEach((c, i) => { if (!c.del) ev.push({ em: c.em, cor: 'azul', tit: `<b>${esc(c.pl && npl[k] ? npl[k] : c.por)}</b> comentou${c.pl ? ' <small>(planilha da reunião)</small>' : ''}`, txt: c.txt, del: c.pl ? '' : `${k}|${i}` }); });
-  const decEv = (d, atual) => ({ em: d.em, cor: d.v === 'COBRAR' ? 'rv' : d.v === 'ABONAR' ? 'ok' : 'roxo', tit: `<b>${esc(d.por)}</b> decidiu ${vlChipDec(d.v)}${d.vc != null ? ` · cobrar ${vlRs(d.vc, 2)}` : ''}`, velho: !atual });
+  const decEv = (d, atual, junto) => ({ em: d.em, cor: d.v === 'COBRAR' ? 'rv' : d.v === 'ABONAR' ? 'ok' : 'roxo', tit: `<b>${esc(d.por)}</b> ${d.pl ? 'decidiu' : d.v === 'TRAT' ? 'marcou' : 'fechou a tratativa:'} ${vlChipDec(d.v)}${d.v === 'COBRAR' ? ` · <b>${vlRs(d.vc != null ? d.vc : v.valor, 2)}</b>` : ''}${junto || ''}`, txt: d.obs || '', velho: !atual });
   const exEv = (e, atual) => ({ em: e.em, cor: 'laranja', tit: `<b>${esc(e.por)}</b> registrou a execução: ${esc(VL_FORMA_CURTA[e.forma] || VL_FORMA[e.forma] || e.forma)}`, txt: e.obs, velho: !atual });
-  const ajuEv = (a, atual) => ({ em: a.em, cor: 'rv', tit: `<b>${esc(a.por)}</b> incluiu o ajudante <b>${esc(a.nome)}</b> na cobrança · metade para cada`, velho: !atual });
+  const ajuTxt = a => { const L = a.p || [{ nome: a.nome }]; return L.map(p => esc(p.nome)).join(', '); };
+  const ajuEv = (a, atual) => ({ em: a.em, cor: 'rv', tit: `<b>${esc(a.por)}</b> incluiu na cobrança <b>${ajuTxt(a)}</b> · dividido em partes iguais`, velho: !atual });
   const parcEv = (a, atual) => ({ em: a.em, cor: 'rv', tit: `<b>${esc(a.por)}</b> ${a.n > 1 ? `dividiu a cobrança em <b>${a.n}x</b>` : 'tirou a divisão da cobrança'}`, sub: a.n > 1 ? '1º desconto em ' + vlMesMais(a.ini, 0) : '', velho: !atual });
-  for (const a of t.ant || []) { const e = a.tipo === 'dec' ? decEv(a, false) : a.tipo === 'aju' ? ajuEv(a, false) : a.tipo === 'parc' ? parcEv(a, false) : exEv(a, false); e.sub = `${a.saiu.motivo === 'trocada' ? 'trocada' : a.saiu.motivo} por ${a.saiu.por} em ${prDataHora(a.saiu.em)}`; ev.push(e); }
-  if (t.dec) ev.push(decEv(t.dec, true));
-  if (t.aju) ev.push(ajuEv(t.aju, true));
-  if (t.parc) ev.push(parcEv(t.parc, true));
+  // o que saiu (trocado, reaberto): colaboradores e parcelas gravados junto com a decisão entram no mesmo item dela
+  const antDec = (t.ant || []).filter(a => a.tipo === 'dec'), par = a => antDec.find(d => Math.abs(d.em - a.em) < 5000 && d.saiu && a.saiu && Math.abs(d.saiu.em - a.saiu.em) < 5000);
+  const motivo = m => /^reaberta/.test(m || '') ? 'saiu na reabertura' : m === 'trocada' ? 'trocada' : m;
+  for (const a of t.ant || []) {
+    if ((a.tipo === 'aju' || a.tipo === 'parc') && par(a)) continue;
+    let e;
+    if (a.tipo === 'dec') { const aj = (t.ant || []).find(z => z.tipo === 'aju' && par(z) === a), pc = (t.ant || []).find(z => z.tipo === 'parc' && par(z) === a); e = decEv(a, false, `${aj ? ` · com <b>${ajuTxt(aj)}</b>` : ''}${pc && pc.n > 1 ? ` · em <b>${pc.n}x</b>` : ''}`); }
+    else e = a.tipo === 'aju' ? ajuEv(a, false) : a.tipo === 'parc' ? parcEv(a, false) : exEv(a, false);
+    e.sub = `${motivo(a.saiu.motivo)} por ${a.saiu.por} em ${prDataHora(a.saiu.em)}`; ev.push(e);
+  }
+  // fechamento da tratativa = um registro só (colaboradores e parcelas gravados junto entram no mesmo item)
+  const junto = a => a && t.dec && Math.abs(a.em - t.dec.em) < 5000;
+  if (t.dec) ev.push(decEv(t.dec, true, `${junto(t.aju) ? ` · com <b>${ajuTxt(t.aju)}</b> (partes iguais)` : ''}${junto(t.parc) && t.parc.n > 1 ? ` · em <b>${t.parc.n}x</b> a partir de ${esc(vlMesMais(t.parc.ini, 0))}` : ''}`));
+  if (t.aju && !junto(t.aju)) ev.push(ajuEv(t.aju, true));
+  if (t.parc && !junto(t.parc)) ev.push(parcEv(t.parc, true));
+  for (const r of [...(t.reabs || []), ...(t.reab ? [t.reab] : [])]) {
+    ev.push({ em: r.em, cor: 'roxo', tit: `<b>${esc(r.por)}</b> pediu a reabertura da tratativa`, txt: r.txt });
+    if (r.resp) ev.push({ em: r.resp.em, cor: r.resp.ok ? 'ok' : 'rv', tit: `<b>${esc(r.resp.por)}</b> ${r.resp.ok ? 'autorizou' : 'recusou'} a reabertura`, txt: r.resp.motivo || '' });
+  }
   if (t.ex) ev.push(exEv(t.ex, true));
   if (x.pmx === 'baixado') ev.push({ em: x.baixaDia != null ? vlDiaMs(x.baixaDia) : Date.now(), dia: x.baixaDia, cor: 'ok', tit: '<b>Título baixado no Promax</b>', sub: x.baixaDia != null ? 'visto na 12.06.01' : 'já não estava na 12.06.01 carregada' });
   return ev.sort((a, b) => b.em - a.em);   // mais recente primeiro (pedido do dono)
@@ -18948,8 +19021,8 @@ function vlFichaHtml(rev, n, salvo) {
   // etapas (como o chamado): gerado → decisão → execução → baixa
   const passos = [
     { r: 'Gerado', s: E.fmtDia(v.emi), ok: true },
-    { r: x.dec === 'TRAT' ? 'Em tratamento' : 'Decisão', s: t.dec ? `${VL_DEC[t.dec.v]} · ${vlPrimeiro(t.dec.por)}` : 'aguardando reunião', ok: !!t.dec && t.dec.v !== 'TRAT', at: !t.dec || t.dec.v === 'TRAT' },
-    { r: 'Execução', s: t.ex ? `${VL_FORMA_CURTA[t.ex.forma] || t.ex.forma}` : t.dec && t.dec.v !== 'TRAT' ? 'falta executar' : '—', ok: !!t.ex || x.pmx === 'baixado', at: !!t.dec && t.dec.v !== 'TRAT' && !t.ex && x.pmx !== 'baixado' },
+    { r: 'Tratativa', s: t.reab ? 'reabertura pedida' : vlFechada(t) ? `${VL_DEC[t.dec.v]} · fechada` : t.dec ? 'em tratamento' : 'aberta', ok: vlFechada(t), at: !vlFechada(t) || !!t.reab },
+    { r: 'Execução', s: t.ex ? `${VL_FORMA_CURTA[t.ex.forma] || t.ex.forma}` : vlFechada(t) ? 'falta executar' : '—', ok: !!t.ex || x.pmx === 'baixado', at: vlFechada(t) && !t.ex && !t.reab && x.pmx !== 'baixado' },
     { r: 'Baixa no Promax', s: x.pmx === 'baixado' ? (x.baixaDia != null ? E.fmtDia(x.baixaDia) : 'baixado') : x.pmx === 'aberto' ? `aberto ${vlRs(x.pend, 2)}` : 'sem 12.06.01', ok: x.pmx === 'baixado', at: !!t.ex && x.pmx !== 'baixado' },
   ];
   const etapas = `<ol class="vl-fx-passos">${passos.map(p => `<li class="${p.ok ? 'ok' : p.at ? 'at' : ''}"><i>${p.ok ? '✓' : ''}</i><b>${esc(p.r)}</b><small>${esc(p.s)}</small></li>`).join('')}</ol>`;
@@ -18969,65 +19042,198 @@ function vlFichaHtml(rev, n, salvo) {
   const evHtml = ev.map(e => `<li class="${e.velho ? 'velho' : ''}"><i class="vl-fx-bola ${e.cor}"></i><p>${e.tit}${e.del && pode ? ` <button class="link" data-vlcdel="${e.del}">apagar</button>` : ''}</p>${e.txt ? `<blockquote>${esc(e.txt)}</blockquote>` : ''}<small>${e.dia != null ? esc(E.fmtDia(e.dia)) : esc(prDataHora(e.em))}${e.sub ? ' · ' + esc(e.sub) : ''}</small></li>`).join('');
   const comp = pode ? `<div class="vl-fx-comp">${area ? '' : `<select class="campo" id="vl-f-papel" aria-label="Sua área">${[['', 'Sua área…'], ...Object.entries(VL_PAPEL), ['outro', 'Outra área']].map(([k, r]) => `<option value="${k}">${esc(r)}</option>`).join('')}</select>`}<textarea class="campo" id="vl-f-txt" rows="2" placeholder="Escreva um comentário…"></textarea><button class="btn pri" id="vl-f-com">Comentar</button></div>` : '';
   const col2 = `<div class="vl-fx-col vl-fx-and"><h4>Andamento <small>mais recente primeiro</small></h4>${comp}<ol class="vl-fx-tl" id="vl-fx-tl">${evHtml}</ol></div>`;
-  // coluna 3: decisão, execução, baixa
-  const dec = x.dec;
-  const decBts = pode ? `<div class="vl-fx-dec">${['COBRAR', 'ABONAR', 'TRAT'].map(d => `<button class="vl-fx-bt vl-fx-${d.toLowerCase()}${dec === d ? ' on' : ''}" data-vlfdec="${d}" aria-pressed="${dec === d}">${dec === d ? '✓ ' : ''}${VL_DEC[d]}</button>`).join('')}</div>
-    <label class="vl-fx-vc">Valor a cobrar <input class="campo" type="number" step="0.01" min="0" id="vl-f-vc" value="${t.dec && t.dec.vc != null ? t.dec.vc : ''}" placeholder="${fmt(v.valor, 2)} (o vale todo)"></label>` : `<p>${vlChipDec(dec)}</p>`;
-  const decInfo = t.dec ? `<small class="vl-fx-quem">${esc(vlPrimeiro(t.dec.por))} · ${esc(prDataHora(t.dec.em))}${pode ? ' · <button class="link" data-vldecdesf="1">desfazer</button>' : ''}</small>` : '';
-  // ajudante (03/12, pedido do dono): decidido COBRAR, marca "incluir o ajudante" e o valor vira metade para cada
-  // (motorista fica com a metade arredondada, o ajudante com o resto: a soma bate com o valor a cobrar)
-  const cob = vlCobrancaHtml(rev, n, pode);
+  // coluna 3: tratativa (rascunho até fechar; depois travada), execução, baixa
+  const fech = vlFechada(t), fx = VL_FORMA_CURTA[t.ex && t.ex.forma] || VL_FORMA[t.ex && t.ex.forma] || (t.ex && t.ex.forma);
   const formas = t.dec && t.dec.v === 'ABONAR' ? ['abono'] : ['folha', 'frete', 'parcial'];
-  const exec = !t.dec || t.dec.v === 'TRAT' ? `<p class="vl-falta">${t.dec ? 'Em tratamento: decida Cobrar ou Abonar para executar.' : 'Depois da decisão.'}</p>`
-    : t.ex ? `<p class="vl-fx-feito">✓ ${esc(VL_FORMA_CURTA[t.ex.forma] || VL_FORMA[t.ex.forma] || t.ex.forma)}${t.ex.obs ? ` · ${esc(t.ex.obs)}` : ''}</p><small class="vl-fx-quem">${esc(t.ex.por)} · ${esc(prDataHora(t.ex.em))}${pode ? ' · <button class="link" data-vlexdesf="1">desfazer</button>' : ''}</small>`
+  const exec = !fech ? '<p class="vl-falta">Depois de fechar a tratativa.</p>'
+    : t.ex ? `<p class="vl-fx-feito">✓ ${esc(fx)}${t.ex.obs ? ` · ${esc(t.ex.obs)}` : ''}</p><small class="vl-fx-quem">${t.ex.pl ? 'Planilha da reunião' : esc(vlPrimeiro(t.ex.por)) + ' · ' + esc(prDataHora(t.ex.em))}</small>`
+    : t.reab ? '<p class="vl-falta">Aguardando a resposta da reabertura.</p>'
     : pode ? `<div class="vl-fx-ex">${formas.map(k => `<button class="btn${formas.length === 1 || k === 'folha' ? ' pri' : ''}" data-vlfex="${k}">${esc(VL_FX_EX[k])}</button>`).join('')}</div><input class="campo" id="vl-f-exobs" placeholder="Obs. (opcional): nº do termo, mês da folha…">` : '<p class="vl-falta">Falta executar.</p>';
-  const baixa = x.pmx === 'baixado' ? `<p class="vl-fx-feito">✓ Baixado${x.baixaDia != null ? ' em ' + esc(E.fmtDia(x.baixaDia)) : ''}</p>` : x.pmx === 'aberto' ? `<p>Aberto · <b>${vlRs(x.pend, 2)}</b> <small class="vl-fx-quem">· fecha sozinho quando sair da 12.06.01</small></p>` : '<p class="vl-falta">12.06.01 não carregada.</p>';
-  const col3 = `<div class="vl-fx-col vl-fx-acoes"><section><h4 class="vl-fx-h4l">Decisão da reunião${decInfo}</h4>${decBts}${cob}</section><section><h4>Execução</h4>${exec}</section>${x.pmx === 'baixado' ? '' : `<p class="vl-fx-bx">${baixa.replace(/<\/?p[^>]*>/g, '')}</p>`}</div>`;
+  const baixa = x.pmx === 'baixado' ? '' : x.pmx === 'aberto' ? `<p class="vl-fx-bx">Promax: aberto <b>${vlRs(x.pend, 2)}</b> · fecha sozinho quando o título sair da 12.06.01</p>` : '<p class="vl-fx-bx">12.06.01 não carregada.</p>';
+  const col3 = `<div class="vl-fx-col vl-fx-acoes"><section><h4>Tratativa</h4><div data-vltr="${n}" data-vltr-onde="ficha">${vlTratHtml(rev, n, 'ficha')}</div></section><section><h4>Execução</h4>${exec}</section>${baixa}</div>`;
   return `<div class="dlg vl-ficha" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
   <header class="vl-fx-cab"><div><h3 id="dlg-t">Vale ${n} ${vlChipEt(x)}</h3><small>${esc(v.nmot)} · ${esc(E.fmtDia(v.emi))} · ${esc(v.mo)} ${esc(VL_MOT[v.mo] || '')}</small></div>
   ${salvo ? `<span class="vl-salvo" role="status">✓ ${esc(salvo)}</span>` : ''}<div class="vl-fx-val"><b>${vlRs(v.valor, 2)}</b><small>${x.pmx === 'aberto' ? 'aberto ' + vlRs(x.pend, 2) : x.pmx === 'baixado' ? 'baixado' : ''}</small></div><button class="vl-fx-x" data-r="0" aria-label="Fechar">✕</button></header>
   ${etapas}<div class="vl-fx-corpo">${col1}${col3}${col2}</div></div>`;
 }
-// COBRANÇA (ajudante + dividir + recibo), igual na ficha e na pauta da reunião (03/12/2026: tratativa toda na mesma tela)
-function vlCobrancaHtml(rev, n, pode) {
-  const v = VL.dados[rev].g[n], t = vlT(rev, n); if (!v || !t.dec || t.dec.v !== 'COBRAR') return '';
-  const base = t.dec.vc != null ? t.dec.vc : v.valor, meia = Math.round(base * 50) / 100, sug = vlAjudantes(rev, v), id = 'vl-aj-' + rev + '-' + n;
-  const aju = `<div class="vl-fx-aju"><label class="vl-fx-ck"><input type="checkbox" data-vlaju="1"${t.aju ? ' checked' : ''}${pode ? '' : ' disabled'}> Incluir o ajudante <small>(metade para cada)</small></label>
-    ${t.aju ? `<div class="vl-fx-div">${esc(vlPrimeiro(v.nmot))} <b>${vlRs(meia, 2)}</b> · ${esc(vlPrimeiro(t.aju.nome))} <b>${vlRs(Math.round((base - meia) * 100) / 100, 2)}</b></div>`
-    : pode ? `<div class="vl-fx-ajucampo" hidden><input class="campo" data-vlajunome="1" list="${id}" placeholder="Nome ou código do ajudante" value="${sug[0] && sug[0].mesmo ? esc(sug[0].rot) : ''}"><datalist id="${id}">${sug.map(p => `<option value="${esc(p.rot)}">${p.mesmo ? 'mesmo mapa' : ''}</option>`).join('')}</datalist><button class="btn pri" data-vlajuok="1">Incluir</button></div>` : ''}</div>`;
-  const partes = vlPartes(rev, n), np = (t.parc && t.parc.n) || 1;
-  const parc = !partes.length ? '' : `<div class="vl-fx-parc"><label>Dividir em <select class="campo" data-vlparc="1"${pode ? '' : ' disabled'}>${[...Array(VL_PARC_MAX)].map((_, i) => `<option value="${i + 1}"${np === i + 1 ? ' selected' : ''}>${i + 1}x de ${vlRs(partes[0].val / (i + 1), 2)}${partes.length > 1 ? ' cada' : ''}${np === i + 1 && np > 1 && t.parc.ini ? ' · desde ' + esc(vlMesMais(t.parc.ini, 0).replace(/^(...)[^/]*/, '$1')) : ''}</option>`).join('')}</select></label><button class="btn" data-vlrecibo="1">Recibo para assinar</button></div>`;
-  return aju + parc;
+// ---------------------------------------------------------------- TRATATIVA (04/12/2026, pedido do dono)
+// "Só registre a ocorrência no andamento quando fechar a tratativa, e trave. Depois de tratado não deixe voltar: se for
+// preciso, pede a reabertura com a justificativa e o GOD autoriza ou recusa."
+// - Cobrar / Abonar / Em tratamento, valor, colaboradores e parcelas ficam num RASCUNHO na tela (VL.rt): nada é gravado.
+// - "Fechar tratativa" confirma e grava tudo de uma vez (t.dec + t.aju + t.parc com a mesma hora = um item no andamento).
+//   Fechada (Cobrar ou Abonar) = travada. "Em tratamento" é registrado, mas a tratativa segue aberta até Cobrar ou Abonar.
+// - Reabrir: t.reab = pedido com justificativa; o GOD (dono do app, ou quem ele indicar em Fluxograma) autoriza ou recusa.
+//   Autorizada: decisão, execução, colaboradores e parcelas vão para t.ant (nada se perde) e o vale volta para decidir.
+//   Cada pedido respondido fica em t.reabs com a resposta.
+// - Colaboradores (04/12): busca por nome ou código e caixinhas para incluir mais de um; o valor divide em partes iguais
+//   (o motorista do vale fica com o centavo que sobrar). Quem não está na 03.05.26 entra só com o nome.
+const vlFechada = t => !!(t && t.dec && t.dec.v !== 'TRAT');
+const vlAjuLista = t => !t || !t.aju ? [] : t.aju.p || [{ mot: t.aju.mot, nome: t.aju.nome }];
+const vlEhGod = rev => !vlLoginPede() || !!(VL.login && (VL.login.god || ((VL.oc[rev] && VL.oc[rev].gods) || {})[VL.login.pid]));
+// base em partes iguais entre as pessoas e cada parte em np parcelas (centavos inteiros: a soma sempre bate)
+function vlDividir(base, P, np, ini) {
+  const c = Math.round((base || 0) * 100), k = Math.max(1, P.length), cada = Math.floor(c / k), sobra = c - cada * k; np = Math.max(1, np || 1);
+  return P.map((p, j) => {
+    const val = cada + (j < sobra ? 1 : 0), q = Math.floor(val / np), sp = val - q * np, L = [];
+    for (let i = 0; i < np; i++) L.push({ i: i + 1, mes: ini ? vlMesMais(ini, i) : '', val: (q + (i < sp ? 1 : 0)) / 100 });
+    return { ...p, val: val / 100, parc: L };
+  });
 }
-// liga o bloco de cobrança dentro de f; acao(fn) devolve o handler (com trava) que grava e redesenha
-function vlLigarCobranca(f, rev, n, acao) {
-  const ck = f.querySelector('[data-vlaju]'), campo = f.querySelector('.vl-fx-ajucampo');
-  if (ck) ck.onchange = () => {
-    const t = vlT(rev, n);
-    if (ck.checked && !t.aju) { if (campo) { campo.hidden = false; const i = campo.querySelector('input'); i.focus(); i.select(); } return; }
-    if (!ck.checked && !t.aju) { if (campo) campo.hidden = true; return; }
-    if (!ck.checked && t.aju) acao(async () => { const t = vlT(rev, n), a = t.aju; vlGuardarAnt(t, 'aju', a, 'retirado'); delete t.aju; vlHist(rev, n, 'ajudante retirado da cobrança (era ' + a.nome + ')'); await vlGuardarOc(rev); return 'Ajudante retirado'; })();
+const vlVc = s => { s = String(s == null ? '' : s).trim(); if (!s) return null; return vlNum(s.includes(',') ? s.replace(/^R\$\s*/, '') : s.replace(/^R\$\s*/, '').replace('.', ',')); };
+function vlRasc(rev, n) {
+  const k = rev + ':' + n;
+  return VL.rt[k] || (VL.rt[k] = { v: '', vc: '', p: [], np: 1, obs: '' });
+}
+const vlRascBase = (v, r) => { const x = vlVc(r.vc); return x == null ? v.valor : x; };
+const vlRascPartes = (v, r) => vlDividir(vlRascBase(v, r), [{ mot: v.mot, nome: v.nmot }, ...r.p], r.np, null);
+function vlRascErro(v, r) {
+  if (!['COBRAR', 'ABONAR', 'TRAT'].includes(r.v)) return 'Escolha Cobrar, Abonar ou Em tratamento.';
+  if (r.v !== 'COBRAR') return '';
+  const x = vlVc(r.vc);
+  if (x != null && !(x > 0)) return 'Valor a cobrar inválido: deixe em branco para cobrar o vale todo.';
+  if (x != null && x > v.valor + 0.005) return `O valor a cobrar não pode passar do valor do vale (${vlRs(v.valor, 2)}).`;
+  if (!(r.np >= 1 && r.np <= VL_PARC_MAX)) return 'Escolha em quantas vezes dividir.';
+  return '';
+}
+function vlRascResumo(rev, n, r) {
+  const v = VL.dados[rev].g[n];
+  if (r.v === 'ABONAR') return `Abonar o vale ${n} (${vlRs(v.valor, 2)}).`;
+  if (r.v === 'TRAT') return `Vale ${n} em tratamento.`;
+  const P = vlRascPartes(v, r), nomes = P.map(p => vlPrimeiro(p.nome)), base = vlRascBase(v, r);
+  const h = new Date(hojeDia() * 864e5), ini = vlMesMais(h.getUTCFullYear() + '-' + String(h.getUTCMonth() + 1).padStart(2, '0'), 1, true);
+  const cada = P.map(p => vlPrimeiro(p.nome) + ' ' + vlRs(p.val, 2));
+  return `Cobrar ${vlRs(base, 2)}${P.length > 1 ? ` em partes iguais: ${cada.slice(0, -1).join(', ')} e ${cada.slice(-1)}` : ` de ${nomes[0]}`}${r.np > 1 ? `, em ${r.np}x a partir de ${vlMesMais(ini, 0)}` : ', de uma vez'}.`;
+}
+const vlTratPrev = (P, np) => P.length < 2 && np < 2 ? '' : P.map(p => `${esc(vlPrimeiro(p.nome))} <b>${vlRs(p.val, 2)}</b>${np > 1 ? ` <small>(${np}x ${vlRs(p.parc[0].val, 2)})</small>` : ''}`).join(' · ');
+const vlNpOps = (P, np) => [...Array(VL_PARC_MAX)].map((_, i) => `<option value="${i + 1}"${np === i + 1 ? ' selected' : ''}>${i + 1 === 1 ? 'Uma vez' : `${i + 1}x de ${vlRs(Math.ceil(Math.round(P[0].val * 100) / (i + 1)) / 100, 2)}${P.length > 1 ? ' cada' : ''}`}</option>`).join('');
+function vlTratHtml(rev, n, onde) {
+  const v = VL.dados[rev].g[n], t = VL.oc[rev].t[n] || {}, pode = vlPode();
+  if (vlFechada(t)) return vlTratFechadaHtml(rev, n, v, t, pode);
+  const emTrat = t.dec && t.dec.v === 'TRAT' ? `<p class="vl-tr-trat">Em tratamento desde ${esc(prDataHora(t.dec.em))} · ${esc(t.dec.pl ? 'planilha da reunião' : vlPrimeiro(t.dec.por))}${t.dec.obs ? ` · ${esc(t.dec.obs)}` : ''}</p>` : '';
+  if (!pode) return `<div class="vl-tr">${emTrat || '<p class="vl-falta">Aguardando a reunião.</p>'}</div>`;
+  const r = vlRasc(rev, n);
+  const bts = `<div class="vl-tr-dec" role="radiogroup" aria-label="Decisão do vale ${n}">${['COBRAR', 'ABONAR', 'TRAT'].map(d => `<button type="button" class="vl-fx-bt vl-fx-${d.toLowerCase()}${r.v === d ? ' on' : ''}" data-vltrv="${d}" role="radio" aria-checked="${r.v === d}">${VL_DEC[d]}</button>`).join('')}</div>`;
+  let det = '';
+  if (r.v === 'COBRAR') {
+    const P = vlRascPartes(v, r);
+    det = `<div class="vl-tr-cob">
+      <label class="vl-tr-l"><span>Valor a cobrar</span><input class="campo" type="text" inputmode="decimal" data-vltrvc value="${esc(r.vc)}" placeholder="${fmt(v.valor, 2)} (o vale todo)"></label>
+      <div class="vl-tr-l"><span>Colaboradores</span><div class="vl-tr-pes">${P.map((p, j) => `<span class="vl-tr-chip${j ? '' : ' fixo'}">${esc(vlPrimeiro(p.nome))}${j ? `<button type="button" class="vl-tr-x" data-vltrtira="${j - 1}" aria-label="Tirar ${esc(p.nome)}">×</button>` : ''}</span>`).join('')}<button type="button" class="btn peq vl-tr-add" data-vltrpick aria-haspopup="dialog">Adicionar</button></div></div>
+      <label class="vl-tr-l"><span>Dividir em</span><select class="campo" data-vltrnp>${vlNpOps(P, r.np)}</select></label>
+      <p class="vl-tr-prev" data-vltrprev>${vlTratPrev(P, r.np)}</p></div>`;
+  }
+  const obs = r.v ? `<input class="campo vl-tr-obs" data-vltrobs value="${esc(r.obs)}" placeholder="${r.v === 'TRAT' ? 'O que falta para decidir (opcional)' : 'Justificativa da decisão (opcional)'}">` : '';
+  const ok = r.v ? `<button type="button" class="btn pri vl-tr-ok" data-vltrok>${r.v === 'TRAT' ? 'Registrar em tratamento' : 'Fechar tratativa'}</button>` : '<p class="vl-tr-dica">Escolha a decisão. Nada é gravado até fechar a tratativa.</p>';
+  return `<div class="vl-tr vl-tr-${onde}">${emTrat}${bts}${det}<div class="vl-tr-fim">${obs}${ok}</div></div>`;
+}
+function vlTratFechadaHtml(rev, n, v, t, pode) {
+  const d = t.dec, P = d.v === 'COBRAR' ? vlPartes(rev, n) : [], np = (t.parc && t.parc.n) || 1;
+  const res = d.v === 'COBRAR' ? `<p class="vl-tr-res">${P.map(p => `${esc(vlPrimeiro(p.nome))} <b>${vlRs(p.val, 2)}</b>`).join(' · ')}${np > 1 ? ` <small>· ${np}x a partir de ${esc(vlMesMais(t.parc.ini, 0))}</small>` : ''}</p>` : '';
+  const quem = `<small class="vl-fx-quem">${d.pl ? 'Planilha da reunião' : esc(vlPrimeiro(d.por)) + ' · ' + esc(prDataHora(d.em))}</small>`;
+  const reab = t.reab ? `<div class="vl-tr-reab"><p><b>Reabertura pedida</b> por ${esc(vlPrimeiro(t.reab.por))} · ${esc(prDataHora(t.reab.em))}</p><blockquote>${esc(t.reab.txt)}</blockquote>${vlEhGod(rev) ? '<div class="vl-tr-bts"><button type="button" class="btn pri peq" data-vlreab="ok">Autorizar reabertura</button><button type="button" class="btn peq" data-vlreab="nao">Recusar</button></div>' : '<small class="vl-fx-quem">Aguardando o GOD autorizar ou recusar.</small>'}</div>` : '';
+  const bts = `<div class="vl-tr-bts">${d.v === 'COBRAR' ? '<button type="button" class="btn peq" data-vlrecibo>Recibo para assinar</button>' : ''}${pode && !t.reab ? '<button type="button" class="link vl-tr-reabre" data-vlreabpede>Solicitar reabertura</button>' : ''}</div>`;
+  return `<div class="vl-tr vl-tr-fech vl-tr-${d.v.toLowerCase()}"><div class="vl-tr-top"><span class="vl-tr-tag">Tratativa fechada</span>${vlChipDec(d.v)}${d.v === 'COBRAR' ? `<b class="vl-tr-val">${vlRs(d.vc != null ? d.vc : v.valor, 2)}</b>` : ''}</div>${res}${d.obs ? `<p class="vl-tr-obs-f">${esc(d.obs)}</p>` : ''}${quem}${reab}${bts}</div>`;
+}
+// seletor de colaboradores: busca na hora (nome ou código) e caixinhas; quem não está na lista entra pelo nome digitado
+function vlAbrirPick(c, rev, n, depois) {
+  const v = VL.dados[rev].g[n], r = vlRasc(rev, n), L = vlAjudantes(rev, v);
+  const chave = p => p.mot ? 'c' + p.mot : 'n' + E.semAcento(p.nome).toUpperCase();
+  const tem = new Set(r.p.map(chave));
+  const livres = r.p.filter(p => !p.mot);
+  const item = (p, ck) => `<li data-q="${esc(E.semAcento(p.nome + ' ' + (p.mot || '')).toLowerCase())}"><label><input type="checkbox" data-k="${esc(chave(p))}"${ck ? ' checked' : ''}><span>${esc(p.nome)}</span><small>${p.mot ? p.mot : 'fora da 03.05.26'}${p.mesmo ? ' · mesmo mapa' : ''}</small></label></li>`;
+  const box = document.createElement('div');
+  box.className = 'vl-pick'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Adicionar colaboradores');
+  box.innerHTML = `<input class="campo" type="search" placeholder="Buscar por nome ou código…" autocomplete="off" aria-label="Buscar colaborador"><ul class="vl-pick-l">${livres.map(p => item(p, true)).join('')}${L.map(p => item(p, tem.has(chave(p)))).join('')}</ul><p class="vl-pick-vazio" hidden></p><div class="vl-pick-pe"><small></small><button type="button" class="btn pri peq">Concluir</button></div>`;
+  (c.querySelector('.vl-tr') || c).appendChild(box);
+  { const bt = c.querySelector('[data-vltrpick]'), alvo = box.parentElement, W = alvo.clientWidth; box.style.top = (bt ? bt.offsetTop + bt.offsetHeight + 4 : 40) + 'px'; if (W > 520 && bt) { box.style.right = 'auto'; box.style.width = '380px'; box.style.left = Math.max(0, Math.min(bt.offsetLeft - 120, W - 380)) + 'px'; } }
+  const q = box.querySelector('input[type=search]'), lista = box.querySelector('.vl-pick-l'), vazio = box.querySelector('.vl-pick-vazio'), cont = box.querySelector('.vl-pick-pe small');
+  const porK = new Map([...livres, ...L].map(p => [chave(p), { mot: p.mot || null, nome: p.nome }]));
+  const contar = () => { cont.textContent = r.p.length ? `${r.p.length} incluído${r.p.length > 1 ? 's' : ''} além de ${vlPrimeiro(v.nmot)}` : 'Marque quem divide o vale com ' + vlPrimeiro(v.nmot); };
+  const filtrar = () => {
+    const s = E.semAcento(q.value).toLowerCase().trim(); let vis = 0;
+    for (const li of lista.children) { const ok = !s || li.dataset.q.includes(s); li.hidden = !ok; if (ok) vis++; }
+    vazio.hidden = vis > 0 || s.length < 3;
+    if (!vazio.hidden) vazio.innerHTML = `Ninguém na 03.05.26 com “${esc(q.value.trim())}”. <button type="button" class="link">Incluir pelo nome</button>`;
   };
-  const ajuOk = f.querySelector('[data-vlajuok]'), ajuIn = f.querySelector('[data-vlajunome]');
-  if (ajuIn) ajuIn.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ajuOk.click(); } };
-  if (ajuOk) ajuOk.onclick = acao(async () => {
-    const p = vlAcharAjudante(rev, VL.dados[rev].g[n], ajuIn.value);
-    if (!p) { toast('Escreva o nome ou o código do ajudante.'); ajuIn.focus(); return false; }
-    if (p.mot && p.mot === VL.dados[rev].g[n].mot) { toast('Esse é o próprio motorista do vale.'); return false; }
-    const t = vlT(rev, n); if (t.aju) vlGuardarAnt(t, 'aju', t.aju, 'trocado');
-    t.aju = { mot: p.mot || null, nome: p.nome, em: Date.now(), ...vlQuem() };
-    vlHist(rev, n, 'ajudante incluído na cobrança (metade para cada): ' + p.nome + (p.mot ? ' (' + p.mot + ')' : '')); await vlGuardarOc(rev); return 'Ajudante incluído';
+  const marcar = (k, on) => { const i = r.p.findIndex(p => chave(p) === k); if (on && i < 0) r.p.push(porK.get(k)); if (!on && i >= 0) r.p.splice(i, 1); contar(); };
+  lista.onchange = e => { const ck = e.target.closest('input[type=checkbox]'); if (ck) marcar(ck.dataset.k, ck.checked); };
+  vazio.onclick = e => { if (!e.target.closest('button')) return; const nome = vlN(q.value); if (nome.length < 3) return; const p = { mot: null, nome }, k = chave(p); if (!porK.has(k)) { porK.set(k, p); lista.insertAdjacentHTML('afterbegin', item(p, true)); } marcar(k, true); lista.querySelector(`[data-k="${CSS.escape(k)}"]`).checked = true; q.value = ''; filtrar(); q.focus(); };
+  const fechar = () => { document.removeEventListener('mousedown', fora, true); box.remove(); depois(); };
+  const fora = e => { if (!box.contains(e.target) && !e.target.closest('[data-vltrpick]')) fechar(); };
+  q.oninput = filtrar;
+  q.onkeydown = e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); }
+    if (e.key === 'Enter') { e.preventDefault(); const vis = [...lista.children].filter(li => !li.hidden); if (vis.length === 1) { const ck = vis[0].querySelector('input'); ck.checked = !ck.checked; marcar(ck.dataset.k, ck.checked); q.select(); } else if (!vis.length) vazio.querySelector('button') && vazio.querySelector('button').click(); }
+  };
+  box.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); } };
+  box.querySelector('.vl-pick-pe .btn').onclick = fechar;
+  setTimeout(() => document.addEventListener('mousedown', fora, true), 0);
+  contar(); q.focus();
+}
+// liga o bloco da tratativa dentro de c; depois(msg) = gravou (a ficha redesenha com "Salvo", a pauta mostra o aviso)
+function vlLigarTrat(c, rev, n, depois) {
+  const v = VL.dados[rev].g[n], r = () => vlRasc(rev, n), q = sel => c.querySelector(sel);
+  const redesenhar = () => { c.innerHTML = vlTratHtml(rev, n, c.dataset.vltrOnde || 'ficha'); vlLigarTrat(c, rev, n, depois); };
+  const prev = () => { const P = vlRascPartes(v, r()), p = q('[data-vltrprev]'), s0 = q('[data-vltrnp]'); if (p) p.innerHTML = vlTratPrev(P, r().np); if (s0) s0.innerHTML = vlNpOps(P, r().np); };
+  c.querySelectorAll('[data-vltrv]').forEach(b => b.onclick = () => { const d = b.dataset.vltrv; r().v = r().v === d ? '' : d; redesenhar(); const f = q('[data-vltrok]'); if (f && r().v !== 'COBRAR') f.focus(); });
+  const vc = q('[data-vltrvc]'); if (vc) vc.oninput = () => { r().vc = vc.value; prev(); };
+  const np = q('[data-vltrnp]'); if (np) np.onchange = () => { r().np = +np.value; prev(); };
+  const ob = q('[data-vltrobs]'); if (ob) { ob.oninput = () => { r().obs = ob.value; }; ob.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const f = q('[data-vltrok]'); if (f) f.click(); } }; }
+  c.querySelectorAll('[data-vltrtira]').forEach(b => b.onclick = () => { r().p.splice(+b.dataset.vltrtira, 1); redesenhar(); });
+  const pk = q('[data-vltrpick]'); if (pk) pk.onclick = () => { if (c.querySelector('.vl-pick')) return; vlAbrirPick(c, rev, n, redesenhar); };
+  const ok = q('[data-vltrok]'); if (ok) ok.onclick = () => vlTrava(ok, async () => { const msg = await vlFecharTratConf(rev, n); if (msg) depois(msg); });
+  const rb = q('[data-vlrecibo]'); if (rb) rb.onclick = () => vlRecibo(rev, n);
+  const rp = q('[data-vlreabpede]'); if (rp) rp.onclick = () => vlTrava(rp, async () => {
+    let txt = '';
+    for (;;) { txt = await pedirTexto(`Explique por que a tratativa do vale ${n} precisa ser reaberta. O GOD lê o pedido e autoriza ou recusa; até lá nada muda.`, { titulo: 'Solicitar reabertura', ok: 'Enviar pedido', linhas: 3, valor: txt || '' }); if (txt == null) return; if (txt.trim().length >= 10) break; vlToast('Escreva a justificativa da reabertura (pelo menos 10 letras).'); } if (await vlPedirReab(rev, n, txt)) depois('Pedido de reabertura enviado');
   });
-  const sp = f.querySelector('[data-vlparc]');
-  if (sp) sp.onchange = acao(async () => {
-    const t = vlT(rev, n), k = +sp.value; if (k === ((t.parc && t.parc.n) || 1)) return false;
-    if (t.parc) vlGuardarAnt(t, 'parc', t.parc, 'trocada');
-    const h = new Date(hojeDia() * 864e5), ini = vlMesMais(h.getUTCFullYear() + '-' + String(h.getUTCMonth() + 1).padStart(2, '0'), 1, true);
-    t.parc = { n: k, ini, em: Date.now(), ...vlQuem() };
-    vlHist(rev, n, k > 1 ? `cobrança dividida em ${k}x (1º desconto em ${vlMesMais(ini, 0)})` : 'cobrança sem divisão (1x)'); await vlGuardarOc(rev);
-    return k > 1 ? 'Dividido em ' + k + 'x' : 'Sem divisão';
-  });
-  const rb = f.querySelector('[data-vlrecibo]'); if (rb) rb.onclick = () => vlRecibo(rev, n);
+  c.querySelectorAll('[data-vlreab]').forEach(b => b.onclick = () => vlTrava(b, async () => {
+    const sim = b.dataset.vlreab === 'ok'; let mot = '';
+    if (sim) { if (!(await confirmar(`Autorizar a reabertura do vale ${n}? A decisão, a execução, os colaboradores e as parcelas saem da tratativa (ficam guardados no andamento) e o vale volta para decidir.`, { titulo: 'Autorizar reabertura', ok: 'Autorizar', perigo: false }))) return; }
+    else { mot = await pedirTexto('Motivo da recusa (aparece no andamento do vale).', { titulo: 'Recusar reabertura', ok: 'Recusar' }); if (mot == null) return; }
+    if (await vlResponderReab(rev, n, sim, String(mot || '').trim())) depois(sim ? 'Reabertura autorizada' : 'Reabertura recusada');
+  }));
+}
+async function vlFecharTratConf(rev, n) {
+  const r = vlRasc(rev, n), v = VL.dados[rev].g[n], e = vlRascErro(v, r);
+  if (e) { vlToast(e); return ''; }
+  if (r.v !== 'TRAT' && !(await confirmar(`${vlRascResumo(rev, n, r)} Depois de fechada, a tratativa só muda com a reabertura autorizada pelo GOD.`, { titulo: 'Fechar a tratativa do vale ' + n, ok: 'Fechar tratativa', perigo: false }))) return '';
+  if (!(await vlFecharTrat(rev, n, r))) return '';
+  delete VL.rt[rev + ':' + n];
+  return r.v === 'TRAT' ? 'Registrado: em tratamento' : 'Tratativa fechada';
+}
+// grava a tratativa (um registro só); recusa se já estiver fechada
+async function vlFecharTrat(rev, n, r) {
+  const t = vlT(rev, n), v = VL.dados[rev].g[n];
+  if (vlFechada(t)) { vlToast(`A tratativa do vale ${n} já está fechada. Para mudar, solicite a reabertura.`); return false; }
+  const e = vlRascErro(v, r); if (e) { vlToast(e); return false; }
+  const obs = String(r.obs || '').trim();
+  if (r.v === 'TRAT' && t.dec && t.dec.v === 'TRAT' && !obs) { vlToast(`O vale ${n} já está em tratamento. Nada foi registrado de novo.`); return false; }
+  const em = Date.now(), q = vlQuem(), vc = r.v === 'COBRAR' ? vlVc(r.vc) : null;
+  if (t.dec) vlGuardarAnt(t, 'dec', t.dec, 'trocada');
+  for (const k of ['ex', 'aju', 'parc']) if (t[k]) { vlGuardarAnt(t, k, t[k], 'tratativa fechada de novo'); delete t[k]; }
+  t.dec = { v: r.v, em, ...q, vc: vc == null ? null : Math.round(vc * 100) / 100 }; if (obs) t.dec.obs = obs;
+  if (r.v === 'COBRAR' && r.p.length) t.aju = { p: r.p.map(p => ({ mot: p.mot || null, nome: p.nome })), mot: r.p[0].mot || null, nome: r.p[0].nome, em, ...q };
+  if (r.v === 'COBRAR' && r.np > 1) { const h = new Date(hojeDia() * 864e5); t.parc = { n: r.np, ini: vlMesMais(h.getUTCFullYear() + '-' + String(h.getUTCMonth() + 1).padStart(2, '0'), 1, true), em, ...q }; }
+  vlHist(rev, n, r.v === 'TRAT' ? 'em tratamento' + (obs ? ': ' + obs : '') : 'tratativa fechada: ' + vlRascResumo(rev, n, r) + (obs ? ' · ' + obs : ''));
+  await vlGuardarOc(rev); return true;
+}
+async function vlPedirReab(rev, n, txt) {
+  const t = vlT(rev, n); txt = String(txt || '').trim();
+  if (!vlFechada(t)) { vlToast('A tratativa está aberta: não precisa de reabertura.'); return false; }
+  if (t.reab) { vlToast('Já existe um pedido de reabertura aguardando o GOD.'); return false; }
+  if (txt.length < 10) { vlToast('Escreva a justificativa da reabertura (pelo menos 10 letras).'); return false; }
+  t.reab = { txt, em: Date.now(), ...vlQuem() };
+  vlHist(rev, n, 'pediu reabertura: ' + txt); await vlGuardarOc(rev); return true;
+}
+async function vlResponderReab(rev, n, ok, motivo) {
+  if (!vlEhGod(rev)) { vlToast('Só o GOD autoriza ou recusa a reabertura.'); return false; }
+  const t = vlT(rev, n), r = t.reab; if (!r) { vlToast('Esse pedido já foi respondido.'); return false; }
+  const resp = { ok: !!ok, em: Date.now(), ...vlQuem() }; if (motivo) resp.motivo = motivo;
+  (t.reabs || (t.reabs = [])).push({ ...r, resp }); delete t.reab;
+  if (ok) for (const k of ['dec', 'ex', 'aju', 'parc']) if (t[k]) { vlGuardarAnt(t, k, t[k], 'reaberta: ' + r.txt); delete t[k]; }
+  vlHist(rev, n, (ok ? 'reabertura autorizada' : 'reabertura recusada') + (motivo ? ': ' + motivo : '') + ' (pedido: ' + r.txt + ')');
+  await vlGuardarOc(rev); return true;
 }
 function vlFicha(rev, n) {
   dlgAbrir(vlFichaHtml(rev, n), (f) => {
@@ -19037,15 +19243,15 @@ function vlFicha(rev, n) {
       const bt = (sel, fn) => { const b = f.querySelector(sel); if (b) b.onclick = fn; };
       const feito = (msg) => { const tx = f.querySelector('#vl-f-txt'), rest = tx && tx.value; f.innerHTML = vlFichaHtml(rev, n, msg); ligar(); renderVales(); if (rest) f.querySelector('#vl-f-txt').value = rest; };
       // texto digitado e não gravado vira comentário em qualquer ação da ficha (não se perde)
-      const rascunho = async () => { const ta = f.querySelector('#vl-f-txt'), txt = ta ? ta.value.trim() : ''; if (!txt) return null; const sel = f.querySelector('#vl-f-papel'); if (sel && !sel.value) { toast('Escolha a sua área (só na primeira vez).'); sel.focus(); throw new Error('área'); } const ok = await vlComentar(rev, n, sel ? sel.value : vlMinhaArea(rev) || vlPapelPadrao(), txt); ta.value = ''; return ok; };
-      const acao = fn => async ev => vlTrava(ev && ev.currentTarget, async () => { try { const r = await fn(); if (r !== false) feito(r || 'Salvo'); } catch (e) { if (e.message !== 'área') toast(e.message); } });
-      bt('#vl-f-com', acao(async () => { const r = await rascunho(); if (r === null) { toast('Escreva o comentário.'); return false; } return r ? 'Comentário salvo' : false; }));
+      const rascunho = async () => { const ta = f.querySelector('#vl-f-txt'), txt = ta ? ta.value.trim() : ''; if (!txt) return null; const sel = f.querySelector('#vl-f-papel'); if (sel && !sel.value) { vlToast('Escolha a sua área (só na primeira vez).'); sel.focus(); throw new Error('área'); } const ok = await vlComentar(rev, n, sel ? sel.value : vlMinhaArea(rev) || vlPapelPadrao(), txt); ta.value = ''; return ok; };
+      const acao = fn => async ev => vlTrava(ev && ev.currentTarget, async () => { try { const r = await fn(); if (r !== false) feito(r || 'Salvo'); } catch (e) { if (e.message !== 'área') vlToast(e.message); } });
+      bt('#vl-f-com', acao(async () => { const r = await rascunho(); if (r === null) { vlToast('Escreva o comentário.'); return false; } return r ? 'Comentário salvo' : false; }));
       const ta = f.querySelector('#vl-f-txt'); if (ta) ta.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); f.querySelector('#vl-f-com').click(); } };
-      f.querySelectorAll('[data-vlfdec]').forEach(b => b.onclick = acao(async () => { await rascunho(); const ok = await vlDecidir(rev, n, b.dataset.vlfdec, f.querySelector('#vl-f-vc').value, ''); return ok ? 'Decisão salva: ' + VL_DEC[b.dataset.vlfdec] : false; }));
-      f.querySelectorAll('[data-vlfex]').forEach(b => b.onclick = acao(async () => { await rascunho(); const ok = await vlExecutar(rev, n, b.dataset.vlfex, (f.querySelector('#vl-f-exobs') || {}).value ? f.querySelector('#vl-f-exobs').value.trim() : '', true); return ok ? 'Execução salva' : false; }));
-      vlLigarCobranca(f, rev, n, acao);
-      bt('[data-vldecdesf]', acao(async () => { if (!(await confirmar('Desfazer a decisão? A execução registrada também sai. As duas ficam guardadas no andamento do vale.', { titulo: 'Desfazer decisão', ok: 'Desfazer' }))) return false; await rascunho(); const t = vlT(rev, n); vlGuardarAnt(t, 'dec', t.dec, 'desfeita'); vlGuardarAnt(t, 'ex', t.ex, 'decisão desfeita'); vlGuardarAnt(t, 'aju', t.aju, 'decisão desfeita'); vlGuardarAnt(t, 'parc', t.parc, 'decisão desfeita'); delete t.dec; delete t.ex; delete t.aju; delete t.parc; vlHist(rev, n, 'decisão desfeita'); await vlGuardarOc(rev); return 'Decisão desfeita'; }));
-      bt('[data-vlexdesf]', acao(async () => { await rascunho(); const t = vlT(rev, n); const exAnt = t.ex; vlGuardarAnt(t, 'ex', t.ex, 'desfeita'); delete t.ex; vlHist(rev, n, 'execução desfeita' + (exAnt ? ' (era: ' + (VL_FORMA[exAnt.forma] || exAnt.forma) + (exAnt.obs ? ' · ' + exAnt.obs : '') + ')' : '')); await vlGuardarOc(rev); return 'Execução desfeita'; }));
+      f.querySelectorAll('[data-vlfex]').forEach(b => b.onclick = acao(async () => {
+        const forma = b.dataset.vlfex, obs = ((f.querySelector('#vl-f-exobs') || {}).value || '').trim();
+        if (!(await confirmar(`Registrar a execução "${VL_FORMA_CURTA[forma] || forma}" no vale ${n}${obs ? ' (' + obs + ')' : ''}? Depois de registrada, só muda com a reabertura autorizada pelo GOD.`, { titulo: 'Registrar execução', ok: 'Registrar', perigo: false }))) return false;
+        await rascunho(); const ok = await vlExecutar(rev, n, forma, obs, true); return ok ? 'Execução registrada' : false; }));
+      const tr = f.querySelector('[data-vltr]'); if (tr) vlLigarTrat(tr, rev, n, msg => feito(msg));
       f.querySelectorAll('[data-vlcdel]').forEach(b => b.onclick = acao(async () => { const [k, i] = b.dataset.vlcdel.split('|'), t = vlT(rev, n), c = (t[k] || [])[+i]; if (!c || c.del) return false; if (!(await confirmar('Apagar este comentário? Ele some da tela, mas fica guardado no histórico do vale.', { titulo: 'Apagar comentário', ok: 'Apagar' }))) return false; c.del = { em: Date.now(), ...vlQuem() }; vlHist(rev, n, `comentário apagado (era de ${c.por}): ${c.txt}`); await vlGuardarOc(rev); return 'Comentário apagado'; }));
     };
     ligar();
@@ -19090,16 +19296,13 @@ function vlMesMais(ini, i, chave) {
 }
 // quem paga e quanto: o vale todo (ou a metade de cada um com o ajudante) e as parcelas (a última leva o arredondamento)
 function vlPartes(rev, n) {
-  const v = VL.dados[rev].g[n], t = vlT(rev, n); if (!v || !t.dec || t.dec.v !== 'COBRAR') return [];
-  const base = t.dec.vc != null ? t.dec.vc : v.valor, meia = Math.round(base * 50) / 100;
-  const P = t.aju ? [{ mot: v.mot, nome: v.nmot, val: meia, papel: 'Motorista' }, { mot: t.aju.mot, nome: t.aju.nome, val: Math.round((base - meia) * 100) / 100, papel: 'Ajudante' }]
-    : [{ mot: v.mot, nome: v.nmot, val: Math.round(base * 100) / 100, papel: 'Motorista / ajudante' }];
-  const np = (t.parc && t.parc.n) || 1, ini = t.parc && t.parc.ini;
-  return P.map(p => { const c = Math.round(p.val * 100), cada = Math.floor(c / np), L = []; for (let i = 0; i < np; i++) L.push({ i: i + 1, mes: ini ? vlMesMais(ini, i) : '', val: (i === np - 1 ? c - cada * (np - 1) : cada) / 100 }); return { ...p, parc: L }; });
+  const v = VL.dados[rev].g[n], t = VL.oc[rev].t[n] || {}; if (!v || !t.dec || t.dec.v !== 'COBRAR') return [];
+  const A = vlAjuLista(t), P = [{ mot: v.mot, nome: v.nmot, papel: A.length ? 'Motorista' : 'Motorista / ajudante' }, ...A.map(a => ({ mot: a.mot, nome: a.nome, papel: 'Ajudante' }))];
+  return vlDividir(t.dec.vc != null ? t.dec.vc : v.valor, P, (t.parc && t.parc.n) || 1, t.parc && t.parc.ini);
 }
 function vlRecibo(rev, n) {
   const D = VL.dados[rev], v = D.g[n], t = vlT(rev, n), x = vlInfo(rev, v), P = vlPartes(rev, n);
-  if (!P.length) { toast('O recibo é do vale decidido Cobrar.'); return; }
+  if (!P.length) { vlToast('O recibo é do vale decidido Cobrar.'); return; }
   const m = D.wms && D.wms.M[v.mapa], falta = m ? m.it.filter(i => i[5] < 0).sort((a, b) => a[5] - b[5]) : [];
   const tits = x.tits.length ? x.tits.map(z => z.t).join(', ') : (v.tits.join(', ') || '—');
   const pag = p => `<section class="pg">
@@ -19134,7 +19337,7 @@ function vlRecibo(rev, n) {
   const fr = document.createElement('iframe'); fr.className = 'vl-recibo-fr'; fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   document.body.appendChild(fr);
   const d = fr.contentWindow.document; d.open(); d.write(html); d.close();
-  setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { toast('Não deu para abrir a impressão do recibo: ' + e.message, 6000); } }, 300);
+  setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { vlToast('Não deu para abrir a impressão do recibo: ' + e.message, 6000); } }, 300);
   const ch = rev + ':' + n, ult = (VL.reciboEm || (VL.reciboEm = {}))[ch];
   if (!ult || Date.now() - ult > 10 * 60e3) { VL.reciboEm[ch] = Date.now(); vlHist(rev, n, 'recibo para assinatura gerado (' + P.map(p => p.nome).join(' e ') + (P[0].parc.length > 1 ? ', ' + P[0].parc.length + 'x' : '') + ')'); vlGuardarOc(rev); }
 }
@@ -19148,49 +19351,38 @@ function vlNomesArea(rev, k) {
   return L.length ? [...new Set(L)].join(', ') : '';
 }
 async function vlComentar(rev, n, k, txt) {
-  { const u = (vlT(rev, n)[k] || []).filter(c => !c.del).slice(-1)[0]; if (u && u.txt === txt && u.por === vlQuem().por && Date.now() - u.em < 10 * 60e3) { toast('Esse comentário já está salvo. Nada foi registrado de novo.'); return false; } }
+  { const u = (vlT(rev, n)[k] || []).filter(c => !c.del).slice(-1)[0]; if (u && u.txt === txt && u.por === vlQuem().por && Date.now() - u.em < 10 * 60e3) { vlToast('Esse comentário já está salvo. Nada foi registrado de novo.'); return false; } }
   try { localStorage.setItem('vlPapel', k); } catch (e) { }
   if (VL.login && VL.oc[rev]) { const P = VL.oc[rev].pessoas || (VL.oc[rev].pessoas = {}); if (!P[VL.login.pid] || P[VL.login.pid].area !== k) P[VL.login.pid] = { nome: VL.login.nome, area: k, em: Date.now() }; }
   const t = vlT(rev, n); (t[k] || (t[k] = [])).push({ em: Date.now(), ...vlQuem(), txt });
   vlHist(rev, n, `comentário: ${txt}`); await vlGuardarOc(rev);
   return true;
 }
+// atalho (testes e carga): fecha a tratativa só com a decisão e o valor
 async function vlDecidir(rev, n, d, vc, obs) {
-  const t = vlT(rev, n), v = VL.dados[rev].g[n];
-  const x = vc === '' || vc == null ? null : vlNum(String(vc).replace('.', ','));
-  if (x != null && v && x > v.valor + 0.005) { toast('O valor a cobrar não pode passar do valor do vale.'); return false; }
-  if (t.dec && t.dec.v === d && (t.dec.vc ?? null) === (d === 'COBRAR' ? x : null) && !obs) { toast(`O vale ${n} já está como ${VL_DEC[d]}. Nada foi registrado de novo.`); return false; }
-  if (obs) (t.ctrl || (t.ctrl = [])).push({ em: Date.now(), ...vlQuem(), txt: obs });
-  const antes = t.dec ? t.dec.v : '';
-  if (t.dec) vlGuardarAnt(t, 'dec', t.dec, 'trocada');
-  if (t.ex && antes !== d) vlGuardarAnt(t, 'ex', t.ex, 'decisão trocada');
-  t.dec = { v: d, em: Date.now(), ...vlQuem(), vc: d === 'COBRAR' ? x : null };
-  if (antes !== d) delete t.ex;
-  if (t.aju && d !== 'COBRAR') { vlGuardarAnt(t, 'aju', t.aju, 'decisão trocada'); delete t.aju; }
-  if (t.parc && d !== 'COBRAR') { vlGuardarAnt(t, 'parc', t.parc, 'decisão trocada'); delete t.parc; }
-  vlHist(rev, n, `decisão ${VL_DEC[d]}${t.dec.vc != null ? ' (' + vlRs(t.dec.vc, 2) + ')' : ''}${antes && antes !== d ? ' · antes ' + VL_DEC[antes] : ''}`);
-  await vlGuardarOc(rev); return true;
+  return vlFecharTrat(rev, n, { v: d, vc: vc == null ? '' : String(vc), p: [], np: 1, obs: obs || '' });
 }
 // lote (Precisa de ação): só vale decidido (Cobrar/Abonar) e ainda sem execução; um envio para a nuvem só
 async function vlExecutarLote(rev, ns, forma, obs) {
   let n = 0;
-  for (const k of ns) { const t = VL.oc[rev].t[k]; if (!t || !VL.dados[rev].g[k] || !t.dec || t.dec.v === 'TRAT' || t.ex) continue; t.ex = { forma, em: Date.now(), ...vlQuem(), obs }; vlHist(rev, k, `execução: ${VL_FORMA[forma]}${obs ? ' · ' + obs : ''} (em lote)`); n++; }
+  for (const k of ns) { const t = VL.oc[rev].t[k]; if (!t || !VL.dados[rev].g[k] || !vlFechada(t) || t.ex || t.reab) continue; t.ex = { forma, em: Date.now(), ...vlQuem(), obs }; vlHist(rev, k, `execução: ${VL_FORMA[forma]}${obs ? ' · ' + obs : ''} (em lote)`); n++; }
   if (n) await vlGuardarOc(rev);
   return n;
 }
 async function vlExecutar(rev, n, forma, obs, quieto) {
-  const t = vlT(rev, n); if (!t.dec) return false;
-  if (t.ex) { toast(`A execução do vale ${n} já está registrada (${VL_FORMA_CURTA[t.ex.forma] || t.ex.forma}). Nada foi registrado de novo.`); return false; }
+  const t = vlT(rev, n); if (!vlFechada(t)) { vlToast('Feche a tratativa antes de registrar a execução.'); return false; }
+  if (t.reab) { vlToast('Há um pedido de reabertura aguardando o GOD: a execução espera a resposta.'); return false; }
+  if (t.ex) { vlToast(`A execução do vale ${n} já está registrada (${VL_FORMA_CURTA[t.ex.forma] || t.ex.forma}). Nada foi registrado de novo.`); return false; }
   t.ex = { forma, em: Date.now(), ...vlQuem(), obs };
   vlHist(rev, n, `execução: ${VL_FORMA[forma]}${obs ? ' · ' + obs : ''}`); await vlGuardarOc(rev);
-  if (!quieto) toast('Execução registrada. O vale fecha sozinho quando o título sair da 12.06.01.', 5000);
+  if (!quieto) vlToast('Execução registrada. O vale fecha sozinho quando o título sair da 12.06.01.', 5000);
   return true;
 }
 
 // TRAVA (03/12/2026, pedido do dono): uma gravação por vez. Clicar de novo enquanto grava não registra outra vez:
 // aparece "Aguarde…" e o botão fica em "Gravando…" (continua clicável só para mostrar o aviso).
 async function vlTrava(btn, fn) {
-  if (VL.gravando) { toast('Aguarde: ainda gravando o lançamento anterior. Nada foi registrado de novo.'); return false; }
+  if (VL.gravando) { vlToast('Aguarde: ainda gravando o lançamento anterior. Nada foi registrado de novo.'); return false; }
   VL.gravando = true;
   const ehBt = btn && btn.tagName === 'BUTTON', txt = ehBt ? btn.innerHTML : null;
   if (btn && btn.classList) { btn.classList.add('vl-gravando'); btn.setAttribute('aria-disabled', 'true'); if (ehBt) btn.textContent = 'Gravando…'; }
@@ -19200,9 +19392,9 @@ async function vlTrava(btn, fn) {
 
 // ---------------------------------------------------------------- CSV
 function vlCsvLinhas(L) {
-  return L.map(x => { const v = x.v, t = x.t, ult = k => { const c = vlComs(t, k).slice(-1)[0]; return c ? `${c.por}: ${c.txt}` : ''; }; return [v.n, E.fmtDia(v.emi), v.mapa, v.placa, v.mot, v.nmot, v.ntr, v.mo, VL_MOT[v.mo] || '', v.hist, numCSV(v.valor), v.tits.join(' '), x.pmx, numCSV(x.pend), x.dec ? VL_DEC[x.dec] : '', t.dec && t.dec.vc != null ? numCSV(t.dec.vc) : '', t.dec ? t.dec.por : '', VL_ETC[x.etapa].rot, x.dias ?? '', x.atraso ? 'sim' : '', ult('ctrl'), ult('sup'), ult('du'), t.ex ? VL_FORMA[t.ex.forma] || t.ex.forma : '', t.ex ? t.ex.obs : '', x.it ? vlItensTxt(x.it) : '', t.aju && x.dec === 'COBRAR' ? `${t.aju.nome}${t.aju.mot ? ' (' + t.aju.mot + ')' : ''}` : '', t.aju && x.dec === 'COBRAR' ? numCSV(Math.round(((t.dec.vc != null ? t.dec.vc : v.valor) - Math.round((t.dec.vc != null ? t.dec.vc : v.valor) * 50) / 100) * 100) / 100) : '', t.parc && x.dec === 'COBRAR' ? t.parc.n : '']; });
+  return L.map(x => { const v = x.v, t = x.t, ult = k => { const c = vlComs(t, k).slice(-1)[0]; return c ? `${c.por}: ${c.txt}` : ''; }; return [v.n, E.fmtDia(v.emi), v.mapa, v.placa, v.mot, v.nmot, v.ntr, v.mo, VL_MOT[v.mo] || '', v.hist, numCSV(v.valor), v.tits.join(' '), x.pmx, numCSV(x.pend), x.dec ? VL_DEC[x.dec] : '', t.dec && t.dec.vc != null ? numCSV(t.dec.vc) : '', t.dec ? t.dec.por : '', VL_ETC[x.etapa].rot, x.dias ?? '', x.atraso ? 'sim' : '', ult('ctrl'), ult('sup'), ult('du'), t.ex ? VL_FORMA[t.ex.forma] || t.ex.forma : '', t.ex ? t.ex.obs : '', x.it ? vlItensTxt(x.it) : '', t.aju && x.dec === 'COBRAR' ? vlAjuLista(t).map(p => p.nome + (p.mot ? ' (' + p.mot + ')' : '')).join('; ') : '', t.aju && x.dec === 'COBRAR' ? numCSV(vlDividir(t.dec.vc != null ? t.dec.vc : v.valor, [{}, ...vlAjuLista(t)], 1)[1].val) : '', t.parc && x.dec === 'COBRAR' ? t.parc.n : '', t.reab ? t.reab.txt : '']; });
 }
-const VL_CSV_CAB = ['Vale', 'Emissão', 'Mapa', 'Placa', 'Cód. mot/aju', 'Motorista/ajudante', 'Transportadora', 'Motivo', 'Motivo (texto)', 'Histórico', 'Valor', 'Títulos', 'Promax', 'Pendente', 'Decisão', 'Valor a cobrar', 'Decidido por', 'Etapa', 'Dias na etapa', 'Fora do prazo', 'Controle', 'Sup. Armazém', 'Coord. DU', 'Execução', 'Obs. execução', 'Itens com falta no mapa (PCF do WMS)', 'Ajudante incluído na cobrança', 'Valor do ajudante', 'Parcelas'];
+const VL_CSV_CAB = ['Vale', 'Emissão', 'Mapa', 'Placa', 'Cód. mot/aju', 'Motorista/ajudante', 'Transportadora', 'Motivo', 'Motivo (texto)', 'Histórico', 'Valor', 'Títulos', 'Promax', 'Pendente', 'Decisão', 'Valor a cobrar', 'Decidido por', 'Etapa', 'Dias na etapa', 'Fora do prazo', 'Controle', 'Sup. Armazém', 'Coord. DU', 'Execução', 'Obs. execução', 'Itens com falta no mapa (PCF do WMS)', 'Colaboradores incluídos na cobrança', 'Valor de cada colaborador', 'Parcelas', 'Reabertura pedida'];
 
 // ---------------------------------------------------------------- eventos
 // CLASSIFICAR (03/12/2026, pedido do dono): clique no cabeçalho ordena (de novo = inverte; 3ª vez = volta à ordem padrão).
@@ -19255,7 +19447,7 @@ function vlLigar(el, rev) {
   vlLigarOrdem(el);
   const ir = s => { if (s !== VL.sub) VL.pautaFica.clear(); VL.sub = s; esconderTT(); renderVales(); };
   const sair = el.querySelector('#vl-sair'); if (sair) sair.onclick = () => { vlSair(); renderVales(); };
-  const tArea = el.querySelector('#vl-area'); if (tArea) tArea.onclick = async () => { const P = VL.oc[rev].pessoas || {}; if (VL.login && P[VL.login.pid]) { P[VL.login.pid] = { ...P[VL.login.pid], area: '', em: Date.now() }; await vlGuardarOc(rev); toast('No próximo comentário a ficha pergunta a sua área.'); renderVales(); } };
+  const tArea = el.querySelector('#vl-area'); if (tArea) tArea.onclick = async () => { const P = VL.oc[rev].pessoas || {}; if (VL.login && P[VL.login.pid]) { P[VL.login.pid] = { ...P[VL.login.pid], area: '', em: Date.now() }; await vlGuardarOc(rev); vlToast('No próximo comentário a ficha pergunta a sua área.'); renderVales(); } };
   el.querySelectorAll('[data-vlsub]').forEach(b => b.onclick = ev => { ev.stopPropagation(); ir(b.dataset.vlsub); });
   ligarPerDatas(el, 'vl', (de, ate) => { VL.de = de; VL.ate = ate; renderVales(); });
   el.querySelectorAll('select[data-vl-ano], select[data-vl-mes]').forEach(c => c.onchange = () => { const p = vlAnoMesPeriodo(el); if (p) { VL.de = p.de; VL.ate = p.ate; renderVales(); } });
@@ -19275,23 +19467,20 @@ function vlLigar(el, rev) {
   el.querySelectorAll('select[data-vlmet]').forEach(c => c.onchange = () => { VL.metric = c.value; renderVales(); });
       el.querySelectorAll('[data-vlficha]').forEach(b => b.onclick = ev => { if (ev.target.closest('button,input') && ev.target.closest('button,input') !== b) return; vlFicha(rev, +b.dataset.vlficha); });
   const mais = el.querySelector('#vl-mais'); if (mais) mais.onclick = () => { VL.limite = 1e9; renderVales(); };
-  el.querySelectorAll('[data-vlobs]').forEach(i => i.oninput = () => { (VL.rasc[i.dataset.vlobs] || (VL.rasc[i.dataset.vlobs] = {})).obs = i.value; });
-  el.querySelectorAll('[data-vlvc]').forEach(i => i.oninput = () => { (VL.rasc[i.dataset.vlvc] || (VL.rasc[i.dataset.vlvc] = {})).vc = i.value; });
-  el.querySelectorAll('[data-vldec]').forEach(b => b.onclick = () => vlTrava(b, async () => {
-    const [n, d] = b.dataset.vldec.split('|'), obs = (el.querySelector(`[data-vlobs="${n}"]`) || {}).value || '', vc = (el.querySelector(`[data-vlvc="${n}"]`) || {}).value;
-    if (await vlDecidir(rev, +n, d, vc, obs.trim())) { delete VL.rasc[n]; VL.pautaFica.add(rev + ':' + n); toast(`Vale ${n}: ${VL_DEC[d]}.${d === 'COBRAR' ? ' Ajudante e divisão logo abaixo, se precisar.' : ''}`); renderVales(); }
-  }));
-  // cobrança na própria pauta (sem abrir a ficha)
-  el.querySelectorAll('[data-vlcob]').forEach(c => vlLigarCobranca(c, rev, +c.dataset.vlcob, fn => async ev => vlTrava(ev && ev.currentTarget, async () => { try { const r = await fn(); if (r !== false) { toast('Vale ' + c.dataset.vlcob + ': ' + (r || 'salvo') + '.'); renderVales(); } } catch (e) { toast(e.message); } })));
+  // quem autoriza reabertura (só o dono muda)
+  const gAdd = el.querySelector('#vl-god-add'); if (gAdd) gAdd.onclick = () => vlTrava(gAdd, async () => { const sel = el.querySelector('#vl-god-sel'), pid = sel.value, O = VL.oc[rev]; if (!pid) { vlToast('Escolha a pessoa.'); return; } if (!(VL.login && VL.login.god)) { vlToast('Só o dono do app indica quem autoriza.'); return; } const nome = (O.pessoas[pid] || {}).nome || pid; (O.gods || (O.gods = {}))[pid] = { nome, em: Date.now(), ...vlQuem() }; vlHist(rev, 0, 'autoriza reabertura: ' + nome + ' incluído'); await vlGuardarOc(rev); vlToast(nome + ' agora autoriza reabertura.'); renderVales(); });
+  el.querySelectorAll('[data-vlgodtira]').forEach(b => b.onclick = () => vlTrava(b, async () => { const O = VL.oc[rev], g = (O.gods || {})[b.dataset.vlgodtira]; if (!g || !(VL.login && VL.login.god)) return; if (!(await confirmar(g.nome + ' deixa de autorizar reabertura de tratativa?', { titulo: 'Tirar da lista', ok: 'Tirar' }))) return; delete O.gods[b.dataset.vlgodtira]; vlHist(rev, 0, 'autoriza reabertura: ' + g.nome + ' retirado'); await vlGuardarOc(rev); renderVales(); }));
+  // tratativa na própria pauta (o mesmo bloco da ficha)
+  el.querySelectorAll('[data-vltr]').forEach(c => { const n = +c.dataset.vltr; vlLigarTrat(c, rev, n, msg => { VL.pautaFica.add(rev + ':' + n); vlToast('Vale ' + n + ': ' + msg + '.'); renderVales(); }); });
   el.querySelectorAll('[data-vlsel]').forEach(c => c.onchange = () => { const [k, n] = c.dataset.vlsel.split('|'), s = VL.sel[k] || (VL.sel[k] = new Set()); if (c.checked) s.add(+n); else s.delete(+n); renderVales(); });
   el.querySelectorAll('[data-vlseltodos]').forEach(c => c.onchange = () => { const k = c.dataset.vlseltodos, s = VL.sel[k] || (VL.sel[k] = new Set()); el.querySelectorAll(`[data-vlsel^="${k}|"]`).forEach(x => { const n = +x.dataset.vlsel.split('|')[1]; if (c.checked) s.add(n); else s.delete(n); }); renderVales(); });
   el.querySelectorAll('[data-vlexlote]').forEach(b => b.onclick = () => vlTrava(b, async () => {
     const [k, forma] = b.dataset.vlexlote.split('|'), vis = [...el.querySelectorAll(`[data-vlsel^="${k}|"]`)].map(x => +x.dataset.vlsel.split('|')[1]), ns = vis.filter(n => (VL.sel[k] || new Set()).has(n));
     if (!ns.length) return;
     const obs = ((el.querySelector(`[data-vlexlobs="${k}"]`) || {}).value || '').trim();
-    if (!(await confirmar(`Registrar "${VL_FORMA_CURTA[forma]}" em ${ns.length} vale(s)? Dá para desfazer na ficha de cada um.`, { titulo: 'Registrar execução', ok: 'Registrar' }))) return;
+    if (!(await confirmar(`Registrar "${VL_FORMA_CURTA[forma]}" em ${ns.length} vale(s)? Depois de registrada, só muda com a reabertura autorizada pelo GOD.`, { titulo: 'Registrar execução', ok: 'Registrar', perigo: false }))) return;
     const feitos = await vlExecutarLote(rev, ns, forma, obs); VL.sel[k] = new Set();
-    toast(`${feitos} vale(s) com execução registrada. Fecham sozinhos quando o título sair da 12.06.01.`, 6000); renderVales();
+    vlToast(`${feitos} vale(s) com execução registrada. Fecham sozinhos quando o título sair da 12.06.01.`, 6000); renderVales();
   }));
   el.querySelectorAll('[data-vljust]').forEach(b => b.onclick = () => vlTrava(b, async () => {
     const i = await escolherItem('Por que este mapa fechou com falta e não tem vale?', VL_JUST, { titulo: 'Mapa ' + b.dataset.vljust }); if (i == null) return;
@@ -19300,7 +19489,7 @@ function vlLigar(el, rev) {
     vlHist(rev, 0, `mapa ${b.dataset.vljust}: ${VL_JUST[i]} ${txt}`); await vlGuardarOc(rev); renderVales();
   }));
   el.querySelectorAll('[data-vljdesf]').forEach(b => b.onclick = () => vlTrava(b, async () => { const k = b.dataset.vljdesf, j = VL.oc[rev].m[k]; if (!j) return; vlHist(rev, 0, `mapa ${k}: justificativa desfeita (${j.mot}${j.txt ? ': ' + j.txt : ''})`, j); delete VL.oc[rev].m[k]; await vlGuardarOc(rev); renderVales(); }));
-  el.querySelectorAll('[data-vldup]').forEach(b => b.onclick = () => vlTrava(b, async () => { const [k1, k2, k3, v] = b.dataset.vldup.split('|'), k = [k1, k2, k3].join('|'); const O = VL.oc[rev]; if (O.d && O.d[k] && O.d[k].v === v) { toast('Essa conferência já está registrada.'); return; } (O.d || (O.d = {}))[k] = { v, em: Date.now(), ...vlQuem() }; vlHist(rev, 0, `duplicado ${k}: ${v === 'dup' ? 'é duplicado' : 'não é duplicado'}`); await vlGuardarOc(rev); renderVales(); }));
+  el.querySelectorAll('[data-vldup]').forEach(b => b.onclick = () => vlTrava(b, async () => { const [k1, k2, k3, v] = b.dataset.vldup.split('|'), k = [k1, k2, k3].join('|'); const O = VL.oc[rev]; if (O.d && O.d[k] && O.d[k].v === v) { vlToast('Essa conferência já está registrada.'); return; } (O.d || (O.d = {}))[k] = { v, em: Date.now(), ...vlQuem() }; vlHist(rev, 0, `duplicado ${k}: ${v === 'dup' ? 'é duplicado' : 'não é duplicado'}`); await vlGuardarOc(rev); renderVales(); }));
   el.querySelectorAll('[data-vldupdesf]').forEach(b => b.onclick = () => vlTrava(b, async () => { const k = b.dataset.vldupdesf, j = VL.oc[rev].d[k]; if (!j) return; vlHist(rev, 0, `duplicado ${k}: conferência desfeita`, j); delete VL.oc[rev].d[k]; await vlGuardarOc(rev); renderVales(); }));
   const arq = el.querySelector('#vl-arq'); if (arq) arq.onchange = () => { const fs = [...arq.files]; arq.value = ''; if (fs.length) vlCarregarArquivos(fs); };
   const nm = 'Vales_' + rotRev(rev) + '_' + E.fmtDia(hojeDia()).replace(/\//g, '-');
