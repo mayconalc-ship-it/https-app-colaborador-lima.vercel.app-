@@ -33,7 +33,7 @@ export const dynamic = "force-dynamic";
  *
  * Gravação ao mesmo tempo (02/12/2026): o programa manda em "base" a versão de que partiu. Se outra pessoa
  * gravou no meio, a gravação é recusada com { conflito } e o programa junta as duas alterações e manda de novo.
- * Programa aberto antes desta mudança (sem "base"): vale a regra antiga (a versão mais nova vence).
+ * Programa aberto antes desta mudança (sem "base"): desde 05/12 não grava mais; recebe o pedido de recarregar a página.
  */
 type Pedido = {
   acao?: string;
@@ -349,8 +349,13 @@ export async function POST(request: Request) {
     });
 
   if (p.acao === "subir") {
+    // 05/12/2026: aba aberta antes de 02/12 (sem a versão de partida) gravava a base inteira por cima do que outra pessoa
+    // tinha acabado de gravar (a TOOS do Estoque voltou 3 dias). Agora ela precisa recarregar para gravar.
+    if (base === undefined) {
+      return erro("Este Gestor LOG foi aberto antes de uma atualização do programa. Recarregue a página (F5) e grave de novo.", 409);
+    }
     // outra pessoa já gravou depois da versão de que o programa partiu: avisa antes de subir o arquivo
-    if (base !== undefined) {
+    {
       const { data: atual } = await admin
         .from("gestor_log_dados")
         .select("versao, atualizado_por_nome, atualizado_em")
