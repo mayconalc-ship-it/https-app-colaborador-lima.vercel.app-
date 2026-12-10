@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
+  avisarAoVivo,
   BUCKET_GESTOR_LOG,
   chaveDaPessoa,
   chaveValida,
@@ -436,6 +437,7 @@ export async function POST(request: Request) {
     const guardou = await guardarVersao(admin, linha);
     if (guardou) await podarVersoes(admin, storage, chave, caminho);
     else if (atual && atual.caminho !== caminho) await storage.remove([atual.caminho]);
+    await avisarAoVivo(chave, versao);   // os abertos trocam na hora (10/12)
     return NextResponse.json({ versao });
   }
 
@@ -472,6 +474,7 @@ export async function POST(request: Request) {
     }
     await guardarVersao(admin, { ...linha, restaurada_de: de });
     await podarVersoes(admin, storage, chave, caminho);
+    await avisarAoVivo(chave, versao);
     return NextResponse.json({ versao });
   }
 
@@ -488,6 +491,7 @@ export async function POST(request: Request) {
       const { data: guardada } = await admin.from(VERSOES).select("versao").eq("chave", chave).eq("caminho", atual.caminho).maybeSingle();
       if (!guardada) await storage.remove([atual.caminho]);
     }
+    await avisarAoVivo(chave, null);
     return NextResponse.json({ ok: true });
   }
 

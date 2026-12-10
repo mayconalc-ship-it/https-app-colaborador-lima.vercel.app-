@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { contextoGestorLog } from "@/lib/gestor-log-server";
+import { configAoVivo, contextoGestorLog } from "@/lib/gestor-log-server";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +60,7 @@ export async function GET(request: Request) {
     podeEditar: ctx.podeEditar,
     dono: ctx.dono,
     revendas: [...ctx.revendas],
+    aoVivo: configAoVivo(),   // aviso na hora quando outra pessoa grava (10/12/2026)
   };
   // "<" escapado: um nome com "</script>" não fecha a tag
   const script = `<script>window.GESTOR_NUVEM=${JSON.stringify(cfg).replace(/</g, "\\u003c")};</script>`;

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { getPerfil, getUsuarioId } from "@/lib/sessao";
 import { COOKIE_REVENDA, getRevendas } from "@/lib/revendas";
@@ -135,4 +136,40 @@ export function nomeParaStorage(nome: string) {
 export function chaveDaPessoa(ctx: ContextoGestorLog, chave: string) {
   const rev = revendaDaChave(chave);
   return rev === null || ctx.revendas.has(rev);
+}
+
+/**
+ * Atualização na hora (10/12/2026, pedido do dono): quando alguém grava uma base, quem está com o Gestor LOG aberto
+ * recebe o aviso em menos de 1 s e o programa troca os dados na tela sozinho (app-nuvem-aovivo.js).
+ *
+ * O aviso vai pelo Realtime do Supabase (canal de broadcast, sem tabela nem migration). Leva só a chave e a versão,
+ * nunca os dados: quem recebe pergunta o manifesto pela rota normal, que confere o login e a revenda. O nome do canal
+ * sai de um hash da chave de serviço, então só quem recebeu a configuração da rota /gestor-log (logado) conhece.
+ */
+export function topicoAoVivo() {
+  const segredo = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  return "gestor-log-" + createHash("sha256").update(segredo + ":gestor-log-ao-vivo").digest("hex").slice(0, 24);
+}
+
+/** Configuração do aviso para o programa (null = sem Supabase configurado: o programa fica só na troca ao mudar de módulo). */
+export function configAoVivo() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !chave || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  return { url, chave, topico: topicoAoVivo() };
+}
+
+/** Avisa os programas abertos que a chave mudou. Nunca falha a gravação: sem resposta em 2 s, segue sem aviso. */
+export async function avisarAoVivo(chave: string, versao: number | null) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, srv = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !srv) return;
+  try {
+    await fetch(`${url}/realtime/v1/api/broadcast`, {
+      method: "POST",
+      headers: { apikey: srv, authorization: `Bearer ${srv}`, "content-type": "application/json" },
+      body: JSON.stringify({ messages: [{ topic: topicoAoVivo(), event: "mudou", payload: { chave, versao }, private: false }] }),
+      signal: AbortSignal.timeout(2000),
+    });
+  } catch {
+    /* sem aviso: os abertos pegam a mudança na próxima troca de módulo, como antes */
+  }
 }
