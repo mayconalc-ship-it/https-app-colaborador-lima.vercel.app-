@@ -177,7 +177,7 @@ export default async function ManutencaoCentralPage() {
 
       {vePreventiva && painelTodo === null && (
         <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-          A preventiva está sendo atualizada. Falta rodar a migration 181 no Supabase.
+          A preventiva está sendo atualizada. Falta rodar a migration 186 no Supabase.
         </p>
       )}
 

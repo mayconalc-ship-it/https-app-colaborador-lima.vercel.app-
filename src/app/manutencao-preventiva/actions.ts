@@ -6,17 +6,23 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { podeNoModulo, requireAcessoModulo } from "@/lib/require-admin";
 import { exigirRevenda } from "@/lib/revendas";
 import {
+  COLUNAS_MODELO,
   FOTOS_POR_ITEM,
+  assinaturaDoFormulario,
+  guardarAssinatura,
   guardarFotosDoItem,
+  modeloDeLinha,
   itensDoModelo,
   rotaDaSecao,
   secaoDoModelo,
 } from "@/lib/manutencao-preventiva-server";
 import {
   emAlerta,
+  erroDaDataRealizada,
   erroDaResposta,
   itemVisivel,
   paraNumero,
+  textosDaRealizacao,
   type RespostaPreventiva,
 } from "@/lib/manutencao-preventiva";
 
@@ -41,7 +47,7 @@ export async function iniciarPreventiva(formData: FormData) {
   const admin = createAdminClient();
   const { data: modelo } = await admin
     .from("manut_prev_modelos")
-    .select("id, usa_equipamentos")
+    .select("id, usa_equipamentos, equipamentos_de")
     .eq("id", modeloId)
     .eq("revenda_id", revendaId)
     .eq("ativo", true)
@@ -54,7 +60,8 @@ export async function iniciarPreventiva(formData: FormData) {
       .from("manut_prev_equipamentos")
       .select("id")
       .eq("id", equipamentoId)
-      .eq("modelo_id", modeloId)
+      // A Troca do filtro usa os bebedouros da Limpeza (186).
+      .eq("modelo_id", modelo.equipamentos_de ?? modeloId)
       .eq("revenda_id", revendaId)
       .eq("ativo", true)
       .maybeSingle();
@@ -86,7 +93,7 @@ export async function cadastrarEIniciar(formData: FormData) {
   const admin = createAdminClient();
   const { data: modelo } = await admin
     .from("manut_prev_modelos")
-    .select("id")
+    .select("id, equipamentos_de")
     .eq("id", modeloId)
     .eq("revenda_id", revendaId)
     .eq("ativo", true)
@@ -94,9 +101,10 @@ export async function cadastrarEIniciar(formData: FormData) {
     .maybeSingle();
   if (!modelo) erro("Checklist não encontrado.");
 
+  // O aparelho entra no cadastro do modelo dono (a Limpeza, no bebedouro).
   const { data: criado, error } = await admin
     .from("manut_prev_equipamentos")
-    .insert({ revenda_id: revendaId, modelo_id: modeloId, codigo, local })
+    .insert({ revenda_id: revendaId, modelo_id: modelo.equipamentos_de ?? modeloId, codigo, local })
     .select("id")
     .single();
   if (error) {
@@ -178,7 +186,12 @@ export async function finalizarPreventiva(formData: FormData) {
     erro("Só quem iniciou esta preventiva pode finalizá-la.", destino);
   }
 
-  const itens = await itensDoModelo(execucao.modelo_id, revendaId);
+  const [itens, { data: modeloBruto }] = await Promise.all([
+    itensDoModelo(execucao.modelo_id, revendaId),
+    admin.from("manut_prev_modelos").select(COLUNAS_MODELO).eq("id", execucao.modelo_id).maybeSingle(),
+  ]);
+  if (!modeloBruto) erro("Checklist não encontrado.", destino);
+  const modelo = modeloDeLinha(modeloBruto);
 
   // Monta as respostas a partir do formulário.
   const respostas = new Map<string, RespostaPreventiva>();
@@ -225,6 +238,37 @@ export async function finalizarPreventiva(formData: FormData) {
     if (problema) erro(`"${item.pergunta}": ${problema}`, destino);
   }
 
+  // Foto obrigatória (186): o filtro novo do bebedouro. Conferido antes
+  // de gravar qualquer coisa.
+  const fotosDe = (itemId: string) =>
+    formData
+      .getAll(`foto_${itemId}`)
+      .filter((f): f is File => f instanceof File && f.size > 0)
+      .slice(0, FOTOS_POR_ITEM);
+  for (const item of itens) {
+    if (item.fotoObrigatoria && respostas.has(item.id) && fotosDe(item.id).length === 0) {
+      erro(`"${item.pergunta}": tire a foto.`, destino);
+    }
+  }
+
+  // Data, quem fez e assinatura (186: troca do filtro do bebedouro).
+  const textos = textosDaRealizacao(modelo.rotuloRealizacao);
+  let realizadaEm: string | null = null;
+  let realizadaPor: string | null = null;
+  if (modelo.pedeRealizacao) {
+    realizadaEm = String(formData.get("realizada_em") ?? "").trim();
+    const problema = erroDaDataRealizada(realizadaEm);
+    if (problema) erro(`${textos.data}: ${problema}`, destino);
+    realizadaPor = String(formData.get("realizada_por") ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
+    if (realizadaPor.length < 3) erro(`${textos.quem}: escreva o nome.`, destino);
+  }
+  let assinaturaPng: Buffer | null = null;
+  if (modelo.pedeAssinatura) {
+    const a = assinaturaDoFormulario(String(formData.get("assinatura") ?? ""));
+    if ("erro" in a) erro(a.erro, destino);
+    assinaturaPng = a.png;
+  }
+
   const porId = new Map(itens.map((i) => [i.id, i]));
   let alertas = 0;
   const linhas = [...respostas.values()].map((r) => {
@@ -251,13 +295,26 @@ export async function finalizarPreventiva(formData: FormData) {
   // Fotos: chegam já reduzidas pelo celular; o servidor ainda passa para
   // WebP de 1280 px. Uma que falhe não segura a preventiva.
   let falhasDeFoto = 0;
+  let faltouObrigatoria = false;
   for (const item of itens) {
     if (!item.aceitaFoto || !respostas.has(item.id)) continue;
-    const arquivos = formData
-      .getAll(`foto_${item.id}`)
-      .filter((f): f is File => f instanceof File && f.size > 0)
-      .slice(0, FOTOS_POR_ITEM);
-    if (arquivos.length > 0) falhasDeFoto += await guardarFotosDoItem(execucao, item.id, arquivos, admin);
+    const arquivos = fotosDe(item.id);
+    if (arquivos.length === 0) continue;
+    const falhas = await guardarFotosDoItem(execucao, item.id, arquivos, admin);
+    falhasDeFoto += falhas;
+    if (falhas > 0 && item.fotoObrigatoria) faltouObrigatoria = true;
+  }
+  // A foto obrigatória que não subiu segura a finalização: as respostas
+  // ficam salvas e a pessoa tenta de novo.
+  if (faltouObrigatoria) erro("A foto obrigatória não subiu. Confira o sinal e tente de novo.", destino);
+
+  let assinaturaCaminho: string | null = null;
+  if (assinaturaPng) {
+    try {
+      assinaturaCaminho = await guardarAssinatura(execucao, assinaturaPng, admin);
+    } catch (e) {
+      erro(`A assinatura não subiu: ${e instanceof Error ? e.message : "tente de novo"}`, destino);
+    }
   }
 
   const observacao = String(formData.get("observacao") ?? "").trim().slice(0, 1000) || null;
@@ -270,6 +327,8 @@ export async function finalizarPreventiva(formData: FormData) {
       finalizada_em: new Date().toISOString(),
       observacao,
       alertas,
+      ...(modelo.pedeRealizacao ? { realizada_em: realizadaEm, realizada_por_nome: realizadaPor } : {}),
+      ...(assinaturaCaminho ? { assinatura_caminho: assinaturaCaminho } : {}),
     })
     .eq("id", execucaoId)
     .eq("status", "em_andamento");
@@ -280,7 +339,13 @@ export async function finalizarPreventiva(formData: FormData) {
   const volta = rotaDaSecao(secao);
   revalidatePath(volta);
   revalidatePath("/manutencao-central");
-  const partes = [secao === "ferramental" ? "Check registrado." : "Preventiva registrada."];
+  const partes = [
+    secao === "ferramental"
+      ? "Check registrado."
+      : modelo.rotuloRealizacao
+        ? `${textos.feita.split(" ")[0]} registrada.`
+        : "Preventiva registrada.",
+  ];
   if (alertas > 0) partes.push(`${alertas} ${alertas === 1 ? "item ficou" : "itens ficaram"} em alerta.`);
   if (falhasDeFoto > 0) partes.push(`${falhasDeFoto} foto(s) não subiram.`);
   const params = new URLSearchParams({ sucesso: partes.join(" ") });

@@ -15,9 +15,13 @@ import {
   respostaDeLinha,
 } from "@/lib/manutencao-preventiva-server";
 import {
+  dataBR,
   emAlerta,
   itemVisivel,
   nomeDoEquipamento,
+  periodicidadeDoAlvo,
+  somarDias,
+  textosDaRealizacao,
   textoDaResposta,
   type RespostaPreventiva,
   SECOES,
@@ -47,7 +51,7 @@ export default async function PreventivaPage({
   const { data: execucao } = await admin
     .from("manut_prev_execucoes")
     .select(
-      "id, modelo_id, equipamento_id, status, iniciada_por, iniciada_por_nome, iniciada_em, finalizada_por_nome, finalizada_em, observacao, alertas",
+      "id, modelo_id, equipamento_id, status, iniciada_por, iniciada_por_nome, iniciada_em, finalizada_por_nome, finalizada_em, observacao, alertas, realizada_em, realizada_por_nome, assinatura_caminho",
     )
     .eq("id", id)
     .eq("revenda_id", revendaId)
@@ -119,7 +123,23 @@ export default async function PreventivaPage({
           <FormPreventiva
             execucaoId={execucao.id}
             itens={itens}
-            rotuloFinalizar={modelo.secao === "ferramental" ? "Finalizar check" : "Finalizar preventiva"}
+            rotuloFinalizar={
+              modelo.secao === "ferramental"
+                ? "Finalizar check"
+                : modelo.rotuloRealizacao
+                  ? `Registrar ${modelo.rotuloRealizacao}`
+                  : "Finalizar preventiva"
+            }
+            realizacao={
+              modelo.pedeRealizacao
+                ? {
+                    rotulo: modelo.rotuloRealizacao,
+                    periodicidadeDias: periodicidadeDoAlvo(modelo, equipamento),
+                    nomePadrao: perfil.nome,
+                  }
+                : null
+            }
+            pedeAssinatura={modelo.pedeAssinatura}
           />
         ) : (
           <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -127,8 +147,62 @@ export default async function PreventivaPage({
           </p>
         )
       ) : (
-        <Respostas execucaoId={execucao.id} revendaId={revendaId} itens={itens} observacao={execucao.observacao} />
+        <>
+          {execucao.realizada_em && (
+            <CartaoDaRealizacao
+              rotulo={modelo.rotuloRealizacao}
+              feitaEm={execucao.realizada_em}
+              por={execucao.realizada_por_nome}
+              proxima={somarDias(execucao.realizada_em, periodicidadeDoAlvo(modelo, equipamento))}
+              assinaturaUrl={execucao.assinatura_caminho ? `/api/manutencao-preventiva/assinatura/${execucao.id}` : null}
+              lancadaPor={execucao.finalizada_por_nome}
+            />
+          )}
+          <Respostas execucaoId={execucao.id} revendaId={revendaId} itens={itens} observacao={execucao.observacao} />
+        </>
       )}
+    </div>
+  );
+}
+
+/** Quando foi feita, por quem, a próxima e a assinatura (186). */
+function CartaoDaRealizacao({
+  rotulo,
+  feitaEm,
+  por,
+  proxima,
+  assinaturaUrl,
+  lancadaPor,
+}: {
+  rotulo: string | null;
+  feitaEm: string;
+  por: string | null;
+  proxima: string;
+  assinaturaUrl: string | null;
+  lancadaPor: string | null;
+}) {
+  const t = textosDaRealizacao(rotulo);
+  return (
+    <div className="mb-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <p className="text-[11px] font-semibold uppercase text-slate-500">{t.feita}</p>
+          <p className="text-base font-bold text-slate-900">{dataBR(feitaEm)}</p>
+          <p className="text-xs text-slate-600">por {por ?? "—"}</p>
+        </div>
+        <div className="rounded-xl bg-primary-soft/60 px-3 py-2">
+          <p className="text-[11px] font-semibold uppercase text-primary-dark">{t.proxima}</p>
+          <p className="text-base font-bold text-slate-900">{dataBR(proxima)}</p>
+        </div>
+      </div>
+      {assinaturaUrl && (
+        <div className="mt-3">
+          <p className="text-[11px] font-semibold uppercase text-slate-500">Assinatura</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- PNG da rota do app, com cache */}
+          <img src={assinaturaUrl} alt={`Assinatura de ${por ?? "quem fez"}`} className="mt-1 h-20 rounded-lg border border-slate-200 bg-white" />
+        </div>
+      )}
+      {lancadaPor && lancadaPor !== por && <p className="mt-2 text-[11px] text-slate-500">Lançada no app por {lancadaPor}.</p>}
     </div>
   );
 }

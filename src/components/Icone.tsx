@@ -249,6 +249,35 @@ function Checklist({ size = 24, strokeWidth = 1.75, className }: PropsDoDesenho)
 }
 
 /**
+ * Manutenção (a vitrine, 10/12/2026): chave inglesa e chave de fenda
+ * cruzadas, no traço da biblioteca. O 🛠️ do celular é colorido e muda de
+ * aparelho para aparelho; a caixa de ferramentas já é do Ferramental e
+ * do Material de Apoio.
+ */
+function Manutencao({ size = 24, strokeWidth = 1.75, className }: PropsDoDesenho) {
+  return (
+    <svg
+      aria-hidden
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M15.6 3.4a4.5 4.5 0 0 0-5.3 5.9L3.9 15.7a2 2 0 0 0 2.8 2.8l6.4-6.4a4.5 4.5 0 0 0 5.9-5.3l-2.6 2.6-2.4-.4-.4-2.4z" />
+      <path d="m14.5 14.5 5.3 5.3a1.6 1.6 0 0 1-2.3 2.3l-5.3-5.3" />
+      <path d="M12.2 16.8l2.3-2.3" />
+      <path d="M4.5 3 3 4.5l2.7 2.7h1.5V5.7z" />
+      <path d="m7.2 7.2 3.3 3.3" />
+    </svg>
+  );
+}
+
+/**
  * OS DESENHOS PRÓPRIOS -- um por assunto do mapa (lib/mapa-emojis) que
  * não tem emoji que sirva. Valem sempre, mesmo com o sistema de ícones
  * desligado (USAR_ICONES, abaixo).
@@ -274,6 +303,7 @@ const DESENHOS: Record<DesenhoProprio, LucideIcon | ComponentType<PropsDoDesenho
   "mao-de-obra": MaoDeObra,
   checklist: Checklist,
   preventiva: Preventiva,
+  manutencao: Manutencao,
 };
 
 /**

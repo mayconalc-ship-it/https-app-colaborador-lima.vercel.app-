@@ -8,6 +8,9 @@ import { enviarPushDaRevenda } from "@/lib/push-server";
 import {
   cobrar,
   ehSecao,
+  meioDiaSP,
+  modeloDosAparelhos,
+  periodicidadeDoAlvo,
   ehTipoItem,
   SECOES,
   ordemDeUrgencia,
@@ -62,6 +65,7 @@ export function itemDeLinha(l: {
   depende_valores: string[] | null;
   bloco?: string | null;
   aceita_foto?: boolean | null;
+  foto_obrigatoria?: boolean | null;
   alerta_valores?: string[] | null;
   minimo?: string | number | null;
   maximo?: string | number | null;
@@ -79,7 +83,8 @@ export function itemDeLinha(l: {
     dependeItemId: l.depende_item_id,
     dependeValores: l.depende_valores ?? [],
     bloco: l.bloco ?? null,
-    aceitaFoto: Boolean(l.aceita_foto),
+    aceitaFoto: Boolean(l.aceita_foto) || Boolean(l.foto_obrigatoria),
+    fotoObrigatoria: Boolean(l.foto_obrigatoria),
     alertaValores: l.alerta_valores ?? [],
     minimo: num(l.minimo),
     maximo: num(l.maximo),
@@ -95,6 +100,10 @@ export function modeloDeLinha(l: {
   usa_equipamentos?: boolean | null;
   descricao?: string | null;
   secao?: string | null;
+  equipamentos_de?: string | null;
+  pede_realizacao?: boolean | null;
+  pede_assinatura?: boolean | null;
+  rotulo_realizacao?: string | null;
 }): ModeloPreventiva {
   return {
     id: l.id,
@@ -105,6 +114,10 @@ export function modeloDeLinha(l: {
     usaEquipamentos: Boolean(l.usa_equipamentos),
     descricao: l.descricao ?? null,
     secao: ehSecao(l.secao) ? l.secao : "preventiva",
+    equipamentosDe: l.equipamentos_de ?? null,
+    pedeRealizacao: Boolean(l.pede_realizacao),
+    pedeAssinatura: Boolean(l.pede_assinatura),
+    rotuloRealizacao: l.rotulo_realizacao ?? null,
   };
 }
 
@@ -153,7 +166,7 @@ export function respostaDeLinha(l: {
 }
 
 export const COLUNAS_MODELO =
-  "id, nome, equipamento, emoji, periodicidade_dias, usa_equipamentos, descricao, secao, criado_em, ativo, ordem";
+  "id, nome, equipamento, emoji, periodicidade_dias, usa_equipamentos, descricao, secao, criado_em, ativo, ordem, equipamentos_de, pede_realizacao, pede_assinatura, rotulo_realizacao";
 
 /** A tela de volta de um modelo: a Preventiva ou o Check Ferramental. */
 export async function secaoDoModelo(modeloId: string, admin: Admin = createAdminClient()): Promise<SecaoPreventiva> {
@@ -167,7 +180,7 @@ export function rotaDaSecao(secao: SecaoPreventiva) {
 export const COLUNAS_EQUIPAMENTO =
   "id, modelo_id, codigo, local, marca, capacidade, observacao, periodicidade_dias, ativo, criado_em";
 export const COLUNAS_ITEM =
-  "id, ordem, pergunta, ajuda, tipo, opcoes, unidade, casas_decimais, obrigatorio, depende_item_id, depende_valores, bloco, aceita_foto, alerta_valores, minimo, maximo";
+  "id, ordem, pergunta, ajuda, tipo, opcoes, unidade, casas_decimais, obrigatorio, depende_item_id, depende_valores, bloco, aceita_foto, foto_obrigatoria, alerta_valores, minimo, maximo";
 
 // ---------------------------------------------------------------------
 // OS ALVOS: cada coisa que tem preventiva com prazo
@@ -183,6 +196,7 @@ export type Alvo = {
   modelo: ModeloPreventiva;
   equipamento: EquipamentoPreventiva | null;
   periodicidadeDias: number;
+  /** `em` = quando foi feita: a data informada (realização) ou a hora do lançamento. */
   ultima: { id: string; em: string; por: string | null; alertas: number } | null;
   prazo: Prazo;
 };
@@ -218,7 +232,7 @@ export async function painelDaRevenda(revendaId: string, admin: Admin = createAd
       .order("codigo"),
     admin
       .from("manut_prev_execucoes")
-      .select("id, modelo_id, equipamento_id, finalizada_em, finalizada_por_nome, alertas")
+      .select("id, modelo_id, equipamento_id, finalizada_em, finalizada_por_nome, alertas, realizada_em, realizada_por_nome")
       .eq("revenda_id", revendaId)
       .eq("status", "finalizada")
       .order("finalizada_em", { ascending: false })
@@ -228,13 +242,16 @@ export async function painelDaRevenda(revendaId: string, admin: Admin = createAd
   conferir(equipamentos.error);
   conferir(ultimas.error);
 
-  // A primeira de cada alvo já é a mais recente (vem ordenado).
+  // A mais recente de cada alvo pela data em que foi FEITA: a troca de
+  // filtro lançada hoje com data de outubro conta de outubro (186).
   const ultimaPorAlvo = new Map<string, Alvo["ultima"]>();
   for (const e of ultimas.data ?? []) {
+    if (!e.finalizada_em) continue;
     const chave = `${e.modelo_id}:${e.equipamento_id ?? "-"}`;
-    if (!ultimaPorAlvo.has(chave) && e.finalizada_em) {
-      ultimaPorAlvo.set(chave, { id: e.id, em: e.finalizada_em, por: e.finalizada_por_nome, alertas: e.alertas ?? 0 });
-    }
+    const em = e.realizada_em ? meioDiaSP(e.realizada_em) : e.finalizada_em;
+    const atual = ultimaPorAlvo.get(chave);
+    if (atual && Date.parse(atual.em) >= Date.parse(em)) continue;
+    ultimaPorAlvo.set(chave, { id: e.id, em, por: e.realizada_por_nome ?? e.finalizada_por_nome, alertas: e.alertas ?? 0 });
   }
 
   const hoje = new Date();
@@ -257,12 +274,12 @@ export async function painelDaRevenda(revendaId: string, admin: Admin = createAd
       });
       continue;
     }
-    const doModelo = equips.filter((e) => e.modeloId === modelo.id);
+    const doModelo = equips.filter((e) => e.modeloId === modeloDosAparelhos(modelo));
     if (doModelo.length === 0) semCadastro.push(modelo);
     for (const equipamento of doModelo) {
       const chave = `${modelo.id}:${equipamento.id}`;
       const ultima = ultimaPorAlvo.get(chave) ?? null;
-      const periodicidadeDias = equipamento.periodicidadeDias ?? modelo.periodicidadeDias;
+      const periodicidadeDias = periodicidadeDoAlvo(modelo, equipamento);
       alvos.push({
         chave,
         modelo,
@@ -334,6 +351,45 @@ export async function guardarFotosDoItem(
     }
   }
   return falhas;
+}
+
+/**
+ * A assinatura desenhada (PNG em data URL) já conferida e convertida.
+ * Devolve o erro em texto, ou os bytes.
+ */
+export function assinaturaDoFormulario(desenho: string): { png: Buffer } | { erro: string } {
+  const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(desenho);
+  if (!m) return { erro: "Faça a assinatura no quadro antes de finalizar." };
+  const png = Buffer.from(m[1], "base64");
+  if (png.length < 400) return { erro: "A assinatura ficou em branco. Assine no quadro." };
+  if (png.length > 400_000) return { erro: "A assinatura ficou grande demais. Limpe e assine de novo." };
+  return { png };
+}
+
+/** Sobe a assinatura de uma execução; devolve o caminho no bucket. */
+export async function guardarAssinatura(
+  execucao: { id: string; revenda_id: string },
+  png: Buffer,
+  admin: Admin = createAdminClient(),
+) {
+  const caminho = `preventiva/${execucao.revenda_id}/${execucao.id}/assinatura.png`;
+  const { error } = await admin.storage.from(BUCKET).upload(caminho, png, { contentType: "image/png", upsert: true });
+  if (error) throw new Error(error.message);
+  return caminho;
+}
+
+export async function lerAssinaturaDaPreventiva(execucaoId: string, revendaId: string) {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("manut_prev_execucoes")
+    .select("assinatura_caminho")
+    .eq("id", execucaoId)
+    .eq("revenda_id", revendaId)
+    .maybeSingle();
+  if (!data?.assinatura_caminho) return null;
+  const { data: arquivo } = await admin.storage.from(BUCKET).download(String(data.assinatura_caminho));
+  if (!arquivo) return null;
+  return { dados: Buffer.from(await arquivo.arrayBuffer()), contentType: "image/png" };
 }
 
 export async function lerFotoDaPreventiva(id: string, revendaId: string, mini: boolean) {

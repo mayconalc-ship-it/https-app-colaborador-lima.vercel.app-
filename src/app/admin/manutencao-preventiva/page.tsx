@@ -30,6 +30,7 @@ const botao = "rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white 
 const DICAS: Record<string, { codigo: string; local: string; capacidade: string }> = {
   "Ar-condicionado": { codigo: "AC-01", local: "Sala ADM", capacidade: "12.000 BTUs" },
   "Câmara fria": { codigo: "CF-01", local: "Armazém", capacidade: "40 m³" },
+  "Limpeza do bebedouro": { codigo: "BEB-01", local: "Refeitório", capacidade: "Industrial 50 L" },
 };
 
 /**
@@ -67,7 +68,7 @@ export default async function AdminPreventivaPage() {
       <div>
         <PageHeader title="🔩 Manutenção Preventiva" />
         <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          Falta rodar a <strong>migration 178</strong> no Supabase.
+          Falta rodar a <strong>migration 186</strong> no Supabase.
         </p>
       </div>
     );
@@ -86,13 +87,20 @@ export default async function AdminPreventivaPage() {
         const modelo = modeloDeLinha(linha);
         const ativo = linha.ativo !== false;
         const equips = dados.equipamentos.filter((e) => e.modelo_id === modelo.id).map(equipamentoDeLinha);
+        // A Troca do filtro usa os bebedouros da Limpeza (186): o cadastro é lá.
+        const donoDosAparelhos = modelo.equipamentosDe
+          ? dados.modelos.find((m) => m.id === modelo.equipamentosDe) ?? null
+          : null;
+        const ligadosDoDono = donoDosAparelhos
+          ? dados.equipamentos.filter((e) => e.modelo_id === donoDosAparelhos.id && e.ativo).length
+          : 0;
         const ligados = equips.filter((e) => e.ativo);
         const faixas = dados.itens.filter((i) => i.modelo_id === modelo.id).map(itemDeLinha);
         const dica = DICAS[modelo.equipamento] ?? { codigo: "EQ-01", local: "Local", capacidade: "Capacidade" };
         const prazoDoModelo = prazoPorChave.get(`${modelo.id}:-`);
 
         return (
-          <details key={modelo.id} className="group rounded-2xl border border-slate-200 bg-white shadow-sm" open={modelo.usaEquipamentos && ligados.length === 0 && ativo}>
+          <details key={modelo.id} className="group rounded-2xl border border-slate-200 bg-white shadow-sm" open={modelo.usaEquipamentos && !modelo.equipamentosDe && ligados.length === 0 && ativo}>
             <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
               <span className="text-2xl" aria-hidden>
                 {modelo.emoji ?? "🔩"}
@@ -101,7 +109,11 @@ export default async function AdminPreventivaPage() {
                 <span className="block text-sm font-bold text-slate-900">{modelo.nome}</span>
                 <span className="block text-xs text-slate-500">
                   {ativo ? `A cada ${modelo.periodicidadeDias} dias` : "Desligado nesta revenda"}
-                  {modelo.usaEquipamentos && ` · ${ligados.length} aparelho${ligados.length === 1 ? "" : "s"}`}
+                  {modelo.usaEquipamentos &&
+                    (() => {
+                      const n = donoDosAparelhos ? ligadosDoDono : ligados.length;
+                      return ` · ${n} aparelho${n === 1 ? "" : "s"}`;
+                    })()}
                 </span>
               </span>
               {prazoDoModelo && <SeloDoPrazo prazo={prazoDoModelo} curto />}
@@ -140,8 +152,14 @@ export default async function AdminPreventivaPage() {
                 </BotaoEnviar>
               </FormNoLugar>
 
+              {donoDosAparelhos && (
+                <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+                  Usa os aparelhos cadastrados em <strong>{donoDosAparelhos.nome}</strong>. Cadastre e desligue lá.
+                </p>
+              )}
+
               {/* Aparelhos */}
-              {modelo.usaEquipamentos && (
+              {modelo.usaEquipamentos && !donoDosAparelhos && (
                 <div>
                   <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Aparelhos</h3>
                   {equips.length === 0 && (

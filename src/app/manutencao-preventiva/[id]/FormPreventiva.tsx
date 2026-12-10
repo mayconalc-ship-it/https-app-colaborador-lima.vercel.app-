@@ -3,15 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import { BotaoEnviar } from "@/components/BotaoEnviar";
 import { CampoFoto } from "@/components/CampoFoto";
+import { QuadroAssinatura } from "@/components/frota-check/Assinatura";
 import {
+  DIAS_PARA_TRAS,
   FASES,
   NOTA_MAX,
   NOTA_MIN,
   emAlerta,
   erroDaResposta,
   itemVisivel,
+  dataBR,
+  erroDaDataRealizada,
+  hojeEmSP,
   paraNumero,
+  somarDias,
   textoDaFaixa,
+  textosDaRealizacao,
   type ItemPreventiva,
   type RespostaPreventiva,
 } from "@/lib/manutencao-preventiva";
@@ -34,13 +41,15 @@ type Rascunho = {
 const PREFIXO = "preventiva-rascunho:";
 const VALIDADE = 7 * 86_400_000;
 
-function lerRascunho(chave: string): { itens: Record<string, Rascunho>; geral: string } | null {
+function lerRascunho(
+  chave: string,
+): { itens: Record<string, Rascunho>; geral: string; data?: string; quem?: string } | null {
   try {
     const bruto = localStorage.getItem(chave);
     if (!bruto) return null;
     const r = JSON.parse(bruto);
     if (Date.now() - (r.em ?? 0) > VALIDADE) return null;
-    return { itens: r.itens ?? {}, geral: r.geral ?? "" };
+    return { itens: r.itens ?? {}, geral: r.geral ?? "", data: r.data, quem: r.quem };
   } catch {
     return null;
   }
@@ -87,24 +96,40 @@ export function FormPreventiva({
   execucaoId,
   itens,
   rotuloFinalizar = "Finalizar preventiva",
+  realizacao = null,
+  pedeAssinatura = false,
 }: {
   execucaoId: string;
   itens: ItemPreventiva[];
   rotuloFinalizar?: string;
+  /**
+   * Data em que foi feito e quem fez (186: troca do filtro do bebedouro).
+   * A próxima sai da data + a frequência, à vista enquanto se preenche.
+   */
+  realizacao?: { rotulo: string | null; periodicidadeDias: number; nomePadrao: string } | null;
+  pedeAssinatura?: boolean;
 }) {
   const chave = `${PREFIXO}${execucaoId}`;
   const [rascunhos, setRascunhos] = useState<Record<string, Rascunho>>({});
   const [geral, setGeral] = useState("");
   const [recuperado, setRecuperado] = useState(false);
+  const [hoje] = useState(() => hojeEmSP());
+  const [dataFeita, setDataFeita] = useState(hoje);
+  const [quemFez, setQuemFez] = useState(realizacao?.nomePadrao ?? "");
+  const [assinatura, setAssinatura] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const carregou = useRef(false);
+  const caixaAssinatura = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     limparVelhos();
     const r = lerRascunho(chave);
-    if (r && Object.keys(r.itens).length > 0) {
+    if (r && (Object.keys(r.itens).length > 0 || r.data || r.quem)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- leitura única do armazenamento do celular
       setRascunhos(r.itens);
       setGeral(r.geral);
+      if (r.data) setDataFeita(r.data);
+      if (r.quem) setQuemFez(r.quem);
       setRecuperado(true);
     }
     carregou.current = true;
@@ -113,11 +138,29 @@ export function FormPreventiva({
   useEffect(() => {
     if (!carregou.current) return;
     try {
-      localStorage.setItem(chave, JSON.stringify({ em: Date.now(), itens: rascunhos, geral }));
+      localStorage.setItem(
+        chave,
+        JSON.stringify({ em: Date.now(), itens: rascunhos, geral, data: dataFeita, quem: quemFez }),
+      );
     } catch {
       // cheio ou bloqueado: segue sem rascunho
     }
-  }, [chave, rascunhos, geral]);
+  }, [chave, rascunhos, geral, dataFeita, quemFez]);
+
+  const textos = textosDaRealizacao(realizacao?.rotulo ?? null);
+  const erroData = realizacao ? erroDaDataRealizada(dataFeita, hoje) : null;
+  const proxima = realizacao && !erroData ? somarDias(dataFeita, realizacao.periodicidadeDias) : null;
+
+  /** A assinatura não é campo do navegador: confere aqui antes de enviar. */
+  function conferirAntes(e: React.FormEvent<HTMLFormElement>) {
+    if (pedeAssinatura && !assinatura) {
+      e.preventDefault();
+      setAviso("Falta a assinatura. Assine no quadro antes de finalizar.");
+      caixaAssinatura.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+    setAviso(null);
+  }
 
   function mudar(itemId: string, patch: Rascunho) {
     setRascunhos((a) => ({ ...a, [itemId]: { ...a[itemId], ...patch } }));
@@ -132,7 +175,7 @@ export function FormPreventiva({
   const pct = visiveis.length ? Math.round((respondidas / visiveis.length) * 100) : 0;
 
   return (
-    <form action={finalizarPreventiva} className="space-y-3">
+    <form action={finalizarPreventiva} onSubmit={conferirAntes} className="space-y-3">
       <input type="hidden" name="execucao_id" value={execucaoId} />
 
       {recuperado && (
@@ -325,6 +368,10 @@ export function FormPreventiva({
                 />
               )}
 
+              {item.fotoObrigatoria && (
+                <p className="text-xs font-semibold text-primary-dark">📷 Foto obrigatória</p>
+              )}
+
               {alerta && (
                 <p className="text-xs font-semibold text-red-700">⚠️ Fora do normal. Descreva o que viu{item.aceitaFoto ? " e tire a foto" : ""}.</p>
               )}
@@ -338,6 +385,7 @@ export function FormPreventiva({
                     capture="environment"
                     ladoMaior={1280}
                     qualidade={0.7}
+                    required={item.fotoObrigatoria}
                   />
                 )}
                 <div className="min-w-0 flex-1">
@@ -367,6 +415,64 @@ export function FormPreventiva({
         );
       })}
 
+      {realizacao && (
+        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className={rotulo} htmlFor="realizada_em">
+                {textos.data}
+              </label>
+              <input
+                id="realizada_em"
+                name="realizada_em"
+                type="date"
+                value={dataFeita}
+                max={hoje}
+                min={somarDias(hoje, -DIAS_PARA_TRAS)}
+                onChange={(e) => setDataFeita(e.target.value)}
+                required
+                className={`${campo} ${erroData ? "border-red-400" : ""}`}
+              />
+            </div>
+            <div className="rounded-xl bg-primary-soft/60 px-3 py-2">
+              <p className="text-[11px] font-semibold uppercase text-primary-dark">{textos.proxima}</p>
+              <p className="text-lg font-bold leading-tight text-slate-900">{proxima ? dataBR(proxima) : "—"}</p>
+              <p className="text-[11px] text-slate-500">daqui a {realizacao.periodicidadeDias} dias</p>
+            </div>
+          </div>
+          {erroData && <p className="text-xs font-semibold text-red-700">{erroData}</p>}
+          <div>
+            <label className={rotulo} htmlFor="realizada_por">
+              {textos.quem}
+            </label>
+            <input
+              id="realizada_por"
+              name="realizada_por"
+              value={quemFez}
+              onChange={(e) => setQuemFez(e.target.value)}
+              maxLength={80}
+              minLength={3}
+              required
+              placeholder="Nome de quem fez"
+              className={campo}
+            />
+          </div>
+        </div>
+      )}
+
+      {pedeAssinatura && (
+        <div ref={caixaAssinatura} className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
+          <p className={rotulo}>{textos.assinatura}</p>
+          <QuadroAssinatura
+            aoMudar={(png) => {
+              setAssinatura(png);
+              if (png) setAviso(null);
+            }}
+          />
+          <input type="hidden" name="assinatura" value={assinatura ?? ""} />
+        </div>
+      )}
+
       <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
         <label className={rotulo} htmlFor="observacao">
           Observação geral (opcional)
@@ -394,6 +500,7 @@ export function FormPreventiva({
             respondidas > 0 && <span className="text-emerald-700">Sem alerta</span>
           )}
         </div>
+        {aviso && <p className="mb-2 text-xs font-semibold text-red-700">{aviso}</p>}
         <div className="mb-2.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
         </div>

@@ -34,7 +34,8 @@ export type DesenhoProprio =
   | "gas"
   | "mao-de-obra"
   | "checklist"
-  | "preventiva";
+  | "preventiva"
+  | "manutencao";
 
 export type Assunto = {
   id: string;
@@ -149,11 +150,14 @@ export const MAPA_DE_EMOJIS: Assunto[] = [
     chaves: ["manutencao-preventiva"],
   },
   // A vitrine "Manutenção" (16/11/2026): Chamado, Check e Preventiva
-  // num cartão só, como o Armazém. A caixa de ferramentas é o conjunto.
+  // num cartão só, como o Armazém. Desde 10/12/2026 (pedido do dono:
+  // "troque por um mais moderno") o cartão tem desenho de traço próprio:
+  // chave inglesa e chave de fenda cruzadas. O 🛠️ fica para o texto.
   {
     id: "manutencao-central",
     nome: "Manutenção (vitrine)",
     emoji: "🛠️",
+    desenho: "manutencao",
     area: "Operação e manutenção",
     chaves: ["manutencao-central"],
   },

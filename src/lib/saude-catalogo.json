@@ -22,6 +22,12 @@
   "boas_praticas_config": "118",
   "boas_praticas_votacoes": "117",
   "boas_praticas_votos": "117",
+  "cf_checks": "184",
+  "cf_defeitos": "184",
+  "cf_fotos": "184",
+  "cf_itens": "184",
+  "cf_respostas": "184",
+  "cf_veiculos": "184",
   "chamados": "165",
   "chamados_config": "165",
   "chamados_eventos": "165",
@@ -53,6 +59,9 @@
   "escala_trabalho": "008",
   "est_5s_meses": "042",
   "eventos_acesso": "012",
+  "gestor_log_dados": "182",
+  "gestor_log_entrada": "183",
+  "gestor_log_versoes": "185",
   "ia_uso_registros": "033",
   "indicador_avisos": "083",
   "lideranca_permissoes": "014",
@@ -540,8 +549,23 @@
   },
   {
    "tabela": "manut_prev_execucoes",
+   "coluna": "assinatura_caminho",
+   "migration": "186"
+  },
+  {
+   "tabela": "manut_prev_execucoes",
    "coluna": "equipamento_id",
    "migration": "178"
+  },
+  {
+   "tabela": "manut_prev_execucoes",
+   "coluna": "realizada_em",
+   "migration": "186"
+  },
+  {
+   "tabela": "manut_prev_execucoes",
+   "coluna": "realizada_por_nome",
+   "migration": "186"
   },
   {
    "tabela": "manut_prev_itens",
@@ -560,6 +584,11 @@
   },
   {
    "tabela": "manut_prev_itens",
+   "coluna": "foto_obrigatoria",
+   "migration": "186"
+  },
+  {
+   "tabela": "manut_prev_itens",
    "coluna": "maximo",
    "migration": "178"
   },
@@ -572,6 +601,31 @@
    "tabela": "manut_prev_modelos",
    "coluna": "descricao",
    "migration": "178"
+  },
+  {
+   "tabela": "manut_prev_modelos",
+   "coluna": "equipamentos_de",
+   "migration": "186"
+  },
+  {
+   "tabela": "manut_prev_modelos",
+   "coluna": "pede_assinatura",
+   "migration": "186"
+  },
+  {
+   "tabela": "manut_prev_modelos",
+   "coluna": "pede_realizacao",
+   "migration": "186"
+  },
+  {
+   "tabela": "manut_prev_modelos",
+   "coluna": "rotulo_realizacao",
+   "migration": "186"
+  },
+  {
+   "tabela": "manut_prev_modelos",
+   "coluna": "secao",
+   "migration": "181"
   },
   {
    "tabela": "manut_prev_modelos",
@@ -1194,6 +1248,12 @@
   "176": "176_prioridades_pdv_novo.sql",
   "177": "177_clientes_gv.sql",
   "178": "178_manutencao_central.sql",
+  "181": "181_ferramental_fora_da_preventiva.sql",
+  "182": "182_gestor_log_online.sql",
+  "183": "183_gestor_log_carteiro.sql",
+  "184": "184_check_conformidade_frota.sql",
+  "185": "185_gestor_log_versoes.sql",
+  "186": "186_preventiva_bebedouro.sql",
   "002": "002_sonho_anual_ranking_categorias.sql",
   "003": "003_padroes_por_pilar.sql",
   "004": "004_feedback_rota_detalhado.sql",

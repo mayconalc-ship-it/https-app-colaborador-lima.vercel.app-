@@ -35,7 +35,7 @@ export async function TelaDaSecao({ secao, sp }: { secao: SecaoPreventiva; sp: P
       <div>
         <PageHeader title={titulo} fecharHref="/manutencao-central" />
         <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          Falta rodar a <strong>migration 181</strong> no Supabase.
+          Falta rodar a <strong>migration 186</strong> no Supabase.
         </p>
       </div>
     );
@@ -146,9 +146,17 @@ export async function TelaDaSecao({ secao, sp }: { secao: SecaoPreventiva; sp: P
         </div>
       )}
 
-      {painel.semCadastro.length > 0 && (
+      {/* Só o modelo dono do cadastro: a Troca do filtro usa os bebedouros da Limpeza. */}
+      {painel.semCadastro.some((m) => !m.equipamentosDe) && (
         <p className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-          Sem aparelho cadastrado: <strong>{painel.semCadastro.map((m) => m.equipamento).join(", ")}</strong>.{" "}
+          Sem aparelho cadastrado:{" "}
+          <strong>
+            {painel.semCadastro
+              .filter((m) => !m.equipamentosDe)
+              .map((m) => m.equipamento)
+              .join(", ")}
+          </strong>
+          .{" "}
           {podeCadastrar ? (
             <Link href="/admin/manutencao-preventiva" className="font-semibold text-primary">
               Cadastrar agora →

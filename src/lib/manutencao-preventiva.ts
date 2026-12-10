@@ -44,6 +44,8 @@ export type ItemPreventiva = {
   /** Título do grupo de perguntas (Limpeza, Funcionamento...). */
   bloco: string | null;
   aceitaFoto: boolean;
+  /** Sem a foto, não finaliza (migration 186: o filtro novo do bebedouro). */
+  fotoObrigatoria: boolean;
   /** Respostas que são problema: 'false' no sim/não, o texto da opção. */
   alertaValores: string[];
   /** Faixa aceitável do número; fora dela, alerta. */
@@ -69,7 +71,83 @@ export type ModeloPreventiva = {
   usaEquipamentos: boolean;
   descricao: string | null;
   secao: SecaoPreventiva;
+  /**
+   * Usa os aparelhos de outro modelo (migration 186): a Troca do filtro
+   * usa os bebedouros cadastrados na Limpeza -- um cadastro só.
+   */
+  equipamentosDe: string | null;
+  /** Pede a data em que foi feito e quem fez; o prazo conta dessa data. */
+  pedeRealizacao: boolean;
+  /** Pede assinatura desenhada no celular. */
+  pedeAssinatura: boolean;
+  /** A palavra da realização ("troca"); nula = "realização". */
+  rotuloRealizacao: string | null;
 };
+
+/** O modelo dono do cadastro de aparelhos deste modelo. */
+export function modeloDosAparelhos(m: Pick<ModeloPreventiva, "id" | "equipamentosDe">) {
+  return m.equipamentosDe ?? m.id;
+}
+
+/**
+ * A frequência de um alvo. A frequência própria do aparelho é do modelo
+ * que o cadastrou: o bebedouro com limpeza a cada 15 dias não troca o
+ * filtro a cada 15 dias.
+ */
+export function periodicidadeDoAlvo(
+  m: Pick<ModeloPreventiva, "periodicidadeDias" | "equipamentosDe">,
+  e: Pick<EquipamentoPreventiva, "periodicidadeDias"> | null,
+) {
+  if (!e || m.equipamentosDe) return m.periodicidadeDias;
+  return e.periodicidadeDias ?? m.periodicidadeDias;
+}
+
+/** "Data da troca", "Quem fez a troca", "Próxima troca". */
+export function textosDaRealizacao(rotulo: string | null) {
+  const p = (rotulo ?? "").trim().toLowerCase() || "realização";
+  return {
+    data: `Data da ${p}`,
+    quem: `Quem fez a ${p}`,
+    proxima: `Próxima ${p}`,
+    assinatura: `Assinatura de quem fez a ${p}`,
+    feita: `${p.charAt(0).toUpperCase()}${p.slice(1)} feita em`,
+  };
+}
+
+/** Hoje em São Paulo, AAAA-MM-DD. */
+export function hojeEmSP(agora = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
+}
+
+/** AAAA-MM-DD + N dias, sem fuso no meio. */
+export function somarDias(diaISO: string, dias: number) {
+  const t = Date.parse(`${diaISO}T00:00:00Z`) + dias * 86_400_000;
+  return new Date(t).toISOString().slice(0, 10);
+}
+
+/** AAAA-MM-DD -> DD/MM/AAAA. */
+export function dataBR(diaISO: string) {
+  const [a, m, d] = diaISO.slice(0, 10).split("-");
+  return `${d}/${m}/${a}`;
+}
+
+/** Até um ano para trás: dá para lançar a troca feita antes do app. */
+export const DIAS_PARA_TRAS = 365;
+
+/** A data da realização é válida? Devolve o erro ou null. */
+export function erroDaDataRealizada(diaISO: string, hoje = hojeEmSP()): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(diaISO) || Number.isNaN(Date.parse(`${diaISO}T00:00:00Z`))) {
+    return "Informe a data.";
+  }
+  if (diaISO > hoje) return "A data não pode ser depois de hoje.";
+  if (diaISO < somarDias(hoje, -DIAS_PARA_TRAS)) return "A data passa de um ano atrás.";
+  return null;
+}
+
+/** A data do dia (AAAA-MM-DD) como instante, ao meio-dia de São Paulo. */
+export function meioDiaSP(diaISO: string) {
+  return `${diaISO}T12:00:00-03:00`;
+}
 
 /**
  * Onde o checklist aparece (migration 181, 17/11/2026): o Check

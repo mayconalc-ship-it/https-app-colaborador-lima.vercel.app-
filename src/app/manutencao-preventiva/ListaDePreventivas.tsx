@@ -32,6 +32,9 @@ const FILTROS: { id: Filtro; rotulo: string; ativo: string }[] = [
   { id: "todas", rotulo: "Todas", ativo: "border-slate-800 bg-slate-800 text-white" },
 ];
 
+/** A data em que vence, DD/MM/AAAA, no dia de São Paulo. */
+const proximaBR = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+
 const vencida = (l: LinhaDaLista) => l.prazo.estado === "atrasada" || l.prazo.estado === "vence_hoje";
 
 function noFiltro(l: LinhaDaLista, f: Filtro) {
@@ -221,7 +224,7 @@ function LinhaDoAparelho({ l, destacada }: { l: LinhaDaLista; destacada: boolean
             </div>
           </div>
           <p className="mt-1 truncate text-[11px] text-slate-500">
-            {l.detalhe ? `${l.detalhe} · ` : ""}a cada {l.periodicidadeDias} d ·{" "}
+            {l.detalhe ? `${l.detalhe} · ` : ""}a cada {l.periodicidadeDias} d · próxima {proximaBR(l.prazo.venceEm)} ·{" "}
             {l.ultima ? (
               <Link href={`/manutencao-preventiva/${l.ultima.id}`} className="hover:underline">
                 última {l.ultima.quando.split(" ")[0]}
