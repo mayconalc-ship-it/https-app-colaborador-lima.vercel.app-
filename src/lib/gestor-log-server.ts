@@ -158,6 +158,25 @@ export function configAoVivo() {
   return { url, chave, topico: topicoAoVivo() };
 }
 
+/**
+ * Avisa os programas abertos que chegou arquivo de robô na caixa (15/12/2026): sem o "Atualizar da pasta", quem pode editar e
+ * está com o Gestor LOG aberto lê sozinho (o "entradaPegar" entrega cada arquivo a uma pessoa só). Só a revenda vai no aviso.
+ */
+export async function avisarEntrada(rev: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, srv = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !srv) return;
+  try {
+    await fetch(`${url}/realtime/v1/api/broadcast`, {
+      method: "POST",
+      headers: { apikey: srv, authorization: `Bearer ${srv}`, "content-type": "application/json" },
+      body: JSON.stringify({ messages: [{ topic: topicoAoVivo(), event: "entrada", payload: { rev }, private: false }] }),
+      signal: AbortSignal.timeout(2000),
+    });
+  } catch {
+    /* sem aviso: o arquivo é lido na próxima abertura do Gestor LOG */
+  }
+}
+
 /** Avisa os programas abertos que a chave mudou. Nunca falha a gravação: sem resposta em 2 s, segue sem aviso. */
 export async function avisarAoVivo(chave: string, versao: number | null) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, srv = process.env.SUPABASE_SERVICE_ROLE_KEY;

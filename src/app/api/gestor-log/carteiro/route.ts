@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { BUCKET_GESTOR_LOG, chaveDoCarteiro, nomeParaStorage } from "@/lib/gestor-log-server";
+import { avisarEntrada, BUCKET_GESTOR_LOG, chaveDoCarteiro, nomeParaStorage } from "@/lib/gestor-log-server";
 import { getPerfil } from "@/lib/sessao";
 import { ehOwner } from "@/lib/acessos";
 
@@ -98,6 +98,7 @@ export async function POST(request: Request) {
       modificado: Number.isFinite(Number(p.modificado)) ? Number(p.modificado) : null,
     });
     if (error) return erro(error.message, 500);
+    await avisarEntrada(rev);   // quem está com o Gestor LOG aberto lê na hora (15/12)
     return NextResponse.json({ ok: true });
   }
 

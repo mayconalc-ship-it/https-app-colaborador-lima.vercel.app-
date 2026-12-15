@@ -274,6 +274,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ itens, ultimo: ultimo?.recebido_em ?? null });
   }
 
+  // 15/12/2026: os abertos leem a caixa quando chega arquivo de robô (aviso "entrada" do Realtime). Para dois navegadores não
+  // lerem o mesmo arquivo, cada um reserva antes: a reserva vale 5 min ("pegando:<ms>:<nome>" em processado_por_nome, ainda
+  // sem processado_em) e quem chega depois não leva. Travou no meio? Em 5 min outro pode pegar.
+  if (p.acao === "entradaPegar") {
+    if (!ctx.podeEditar) return erro("Sem permissão para gravar.", 403);
+    const ids = Array.isArray(p.chaves) ? p.chaves.map(Number).filter(Number.isFinite) : [];
+    if (!ids.length) return NextResponse.json({ pegos: [] });
+    const agora = Date.now(), corte = "pegando:" + String(agora - 5 * 60 * 1000);
+    const { data, error } = await admin
+      .from("gestor_log_entrada")
+      .update({ processado_por_nome: `pegando:${agora}:${ctx.nome}` })
+      .in("id", ids)
+      .in("rev", [...ctx.revendas])
+      .is("processado_em", null)
+      .or(`processado_por_nome.is.null,processado_por_nome.lt."${corte}"`)
+      .select("id");
+    if (error) return erro(error.message, 500);
+    return NextResponse.json({ pegos: (data ?? []).map((x) => x.id) });
+  }
+
   if (p.acao === "entradaFeita") {
     if (!ctx.podeEditar) return erro("Sem permissão para gravar.", 403);
     const ids = Array.isArray(p.chaves) ? p.chaves.map(Number).filter(Number.isFinite) : [];
