@@ -2198,6 +2198,23 @@ th.es-pe .link { font-size: 12px; font-weight: 600; }
 .hg-leg i.essio-leg-t { background: transparent; border: 1.5px dashed var(--tx-3); }
 .essio-rot { fill: var(--tx); font-weight: 700; }
 .essio-rot-r { stroke: none; }
+/* 23/12: comparação ano contra ano (A.A.) na matriz e no gráfico */
+.essio-mat .essio-aa-ly td { color: var(--tx-3); }
+.essio-mat .essio-aa-d td { font-weight: 600; }
+.essio-mat .essio-aa-p td { font-weight: 700; border-bottom: 1px solid var(--linha-2); }
+.essio-aa-nota { font-size: 12px; color: var(--tx-3); margin: 6px 0 0; }
+.essio-aa-res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 4px 0 6px; }
+@media (max-width: 760px) { .essio-aa-res { grid-template-columns: minmax(0, 1fr); } }
+.essio-aa-c { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 10px 14px; background: var(--sup-2); border: 1px solid var(--linha); border-left: 4px solid var(--c); border-radius: var(--raio); font-variant-numeric: tabular-nums; }
+.essio-aa-c > div { min-width: 0; }
+.essio-aa-c h5 { margin: 0; font-size: 13px; font-weight: 600; color: var(--tx-2); }
+.essio-aa-c .essio-aa-p1 { font-size: 30px; line-height: 1.15; font-weight: 700; white-space: nowrap; }
+.essio-aa-c .essio-aa-p2 { font-size: 15px; font-weight: 700; color: var(--tx); }
+.essio-aa-c small { display: block; font-size: 12px; color: var(--tx-2); }
+.essio-aa-g { fill: var(--tx-3); font-size: 12px; }
+.essio-aa-v { fill: var(--tx); font-size: 12px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.essio-aa-vl { fill: var(--tx-3); font-size: 12px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.essio-aa-on { fill: rgba(245,165,36,.13); }
 
 /* 05/12/2026 (pedido "ao clicar no filtro o sistema deve trazer a informação mas sem se mexer", em todo o sistema):
    1) sem a ancoragem de rolagem do navegador: ao redesenhar a tela ela escolhia outro ponto de apoio e puxava a página (58 px);
@@ -20690,6 +20707,8 @@ function esSioPassa(rev, X, Z, cod) {
   }
   return true;
 }
+// 23/12 (velocidade): o filtro é o mesmo em todos os meses; cada produto é testado uma vez só por revenda, não uma por mês
+const esSioOk = (rev, X, Z) => { const m = new Map(); return c => { let v = m.get(c); if (v === undefined) m.set(c, v = esSioPassa(rev, X, Z, c)); return v; }; };
 // soma de um mês (ou dia) da revenda: { si, so } com o filtro
 function esSioSoma(rev, B, k, ok) {
   const L = B && B[k]; let si = 0, so = 0;
@@ -20738,7 +20757,7 @@ function esSioDuTxt(fat, lado) {
 function esSioCalc(rev, X) {
   const F = ES.sio, D = ES.dados[rev] || {}, Z = D.sio;
   if (!Z || !Object.keys(Z.mes || {}).length) return null;
-  const ok = c => esSioPassa(rev, X, Z, c);
+  const ok = esSioOk(rev, X, Z);
   const meses = Object.keys(Z.mes).sort(), ult = meses[meses.length - 1];
   const anos = [...new Set(meses.map(k => +k.slice(0, 4)))].sort();
   if (!F.ano || !anos.includes(F.ano)) F.ano = +ult.slice(0, 4);
@@ -20780,6 +20799,22 @@ const esSioRecPor = (rev, fechar) => { ES.sio.rec[fechar ? 'add' : 'delete'](rev
 // revendas com o acomp carregado (as linhas da matriz); com uma só não há total nem recolher
 const esSioRevs = () => Object.keys(E.REVENDAS).filter(r => ES.dados[r] && ES.dados[r].sio && ES.dados[r].sio.mes);
 
+// 23/12 (pedido): botão "Ano × ano (A.A.)" na matriz do acomp e no gráfico: Δ em HL e % contra o mesmo mês do ano passado (LY),
+// para o sell in e para o sell out. Um botão por bloco, guardado neste navegador. Mesma regra do % vs LY da tela: mês fechado
+// compara o realizado; mês aberto (e o YTD com ele) compara a tendência do BI com o LY do mês inteiro, nunca o realizado parcial.
+const ES_SIO_AA = 'gestor-log-essio-aa';
+ES.sio.aa = new Set(String(ls.get(ES_SIO_AA) || '').split(',').filter(Boolean));   // 'mat' e/ou 'graf'
+const esSioAaPor = (b, liga) => { ES.sio.aa[liga ? 'add' : 'delete'](b); ls.set(ES_SIO_AA, [...ES.sio.aa].join(',')); };
+const esSioAa = (v, ly) => v == null || ly == null ? null : { d: v - ly, p: ly > 0 ? (v / ly - 1) * 100 : null };
+const esSioAaCor = v => Math.abs(v) < 0.05 ? 'inherit' : v > 0 ? ES_SIO_VERDE : ES_SIO_VERM;
+const esSioSn = v => (v >= 0 ? '+' : '') + fmt(v, 1);
+// há dado do ano anterior na revenda (o arquivo começa em janeiro do ano passado)?
+const esSioTemLY = (rev, ano) => { const Z = (ES.dados[rev] || {}).sio; return !!(Z && Z.mes) && Object.keys(Z.mes).some(k => k.startsWith((ano - 1) + '-')); };
+function esSioAaBt(b, ano, tem) {
+  const on = tem && ES.sio.aa.has(b), tt = tem ? `Compara ${ano} com ${ano - 1}, mês a mês: Δ em HL e % de crescimento do sell in e do sell out` : `Sem dados de ${ano - 1} no arquivo do acomp para comparar`;
+  return `<button class="pr-tbuf${on ? ' on' : ''}" data-essio-aa="${b}" aria-pressed="${on}" title="${esc(tt)}"${tem ? '' : ' disabled'}>Ano × ano (A.A.)</button>`;
+}
+
 // ---- matriz igual à do acomp: por revenda, Sell In / Sell Out / Δ, meses 1..12 e YTD
 function esSioMatriz(rev0, ano) {
   const revs = esSioRevs();
@@ -20790,20 +20825,24 @@ function esSioMatriz(rev0, ano) {
   // 17/12: coluna Tend. logo depois do mês aberto (o da extração) e YTD Tend. no fim, quando o ano da matriz tem o mês aberto
   const info = revs.map(r => { const Z = ES.dados[r].sio, ab = Z.ref ? Z.ref.slice(0, 7) : null; return { r, Z, ab, fat: ab && ab.startsWith(ano + '-') && Z.mes[ab] ? esSioFator(Z, ab) : null }; });
   const abCol = (info.find(i => i.fat) || {}).ab || null;
+  const aa = F.aa.has('mat') && revs.some(r => esSioTemLY(r, ano));
+  const abAa = (info.find(i => i.ab && i.ab.startsWith(ano + '-') && i.Z.mes[i.ab]) || {}).ab || null;   // mês aberto com dado, mesmo sem a tendência
   const cols = []; for (const k of ms) { cols.push({ k }); if (k === abCol) cols.push({ k, t: 1 }); }
   const contas = info.map(({ r, Z, ab, fat }) => {
-    const X = F.curva ? esCalcRev(r) : null, ok = c => esSioPassa(r, X, Z, c);
+    const X = F.curva ? esCalcRev(r) : null, ok = esSioOk(r, X, Z);
     const V = {}; for (const k of ms) V[k] = Z.mes[k] ? esSioSoma(r, Z.mes, k, ok) : null;
     const vT = abCol && fat && ab === abCol && V[ab] ? { si: V[ab].si * fat.si, so: V[ab].so * fat.so } : null;
-    return { r, V, vT };
+    const L = {}; if (aa) for (const k of ms) L[k] = V[k] && Z.mes[esSioLY(k)] ? esSioSoma(r, Z.mes, esSioLY(k), ok) : null;
+    return { r, V, vT, L };
   });
   // 21/12 (pedido): total Lima BA = Barreiras + São Félix, mês a mês; a tendência só soma com a das duas (senão compararia metade)
   if (contas.length > 1) {
-    const mais = (a, b) => a && b ? { si: a.si + b.si, so: a.so + b.so } : a || b, V = {};
-    for (const k of ms) V[k] = contas.reduce((a, x) => mais(a, x.V[k]), null);
-    contas.push({ r: '', V, vT: contas.every(x => x.vT || !abCol || !x.V[abCol]) ? contas.reduce((a, x) => mais(a, x.vT), null) : null });
+    const mais = (a, b) => a && b ? { si: a.si + b.si, so: a.so + b.so } : a || b, V = {}, L = {};
+    for (const k of ms) { V[k] = contas.reduce((a, x) => mais(a, x.V[k]), null); L[k] = contas.reduce((a, x) => mais(a, x.L[k]), null); }
+    contas.push({ r: '', V, L, vT: contas.every(x => x.vT || !abCol || !x.V[abCol]) ? contas.reduce((a, x) => mais(a, x.vT), null) : null });
   }
-  const linhas = contas.map(({ r, V, vT }) => {
+  const semLY = [];
+  const linhas = contas.map(({ r, V, vT, L }) => {
     const val = c => c.t ? vT : V[c.k];
     const ytd = ms.reduce((a, k) => V[k] ? { si: a.si + V[k].si, so: a.so + V[k].so } : a, { si: 0, so: 0 });
     const ytdT = vT ? { si: ytd.si - V[abCol].si + vT.si, so: ytd.so - V[abCol].so + vT.so } : null;
@@ -20813,6 +20852,20 @@ function esSioMatriz(rev0, ano) {
     const nome = r ? `${esc(ES_SIO_OP[r] || r)} <small>(${esc(rotRev(r))})</small>` : 'Total Lima BA';
     const op = `<tbody class="${!r ? 'essio-total' : r === rev0 ? 'essio-rev-on' : ''}"><tr class="essio-op"><td colspan="${span}">${pode ? `<button class="essio-rec" data-essio-rec="${r}" aria-expanded="${!fechada}"><i>${fechada ? '▸' : '▾'}</i>${nome}</button>` : `<span class="essio-op-n">${nome}</span>`}</td></tr>`;
     if (fechada) return op + '</tbody>';
+    if (aa) {
+      const msV = ms.filter(k => V[k]), falta = msV.filter(k => !L[k]);
+      if (r && falta.length) semLY.push(`${rotRev(r)}: ${falta.map(k => ES_MES_ABR[+k.slice(5, 7) - 1]).join(', ')}`);
+      const lyY = msV.some(k => L[k]) ? msV.reduce((a, k) => L[k] ? { si: a.si + L[k].si, so: a.so + L[k].so } : a, { si: 0, so: 0 }) : null;
+      // [valor do ano, LY]; no mês aberto e no YTD com ele, o realizado fica sem LY: quem compara é a coluna da tendência
+      const pares = [...cols.map(c => [val(c), !c.t && c.k === abAa ? null : L[c.k], c.t]), [tem ? ytd : null, abAa && V[abAa] ? null : lyY, 0], ...(abCol ? [[ytdT, lyY, 1]] : [])];
+      const lAa = (rot, f, cl) => `<tr class="${cl}"><td class="essio-lin">${rot}</td>${pares.map(([v, ly, t]) => f(v, ly, t ? ' essio-tend' : '')).join('')}</tr>`;
+      const vazio = (v, t) => `<td class="n${t}">${v ? '—' : ''}</td>`;
+      return op + [['Sell In', 'si'], ['Sell Out', 'so']].map(([rot, c]) =>
+        lAa(`${rot} ${ano}`, (v, ly, t) => cel(v && v[c], 0, t.trim()), '')
+        + lAa(`${rot} ${ano - 1}`, (v, ly, t) => v && ly ? cel(ly[c], 0, t.trim()) : vazio(v, t), 'essio-aa-ly')
+        + lAa('Δ A.A. (HL)', (v, ly, t) => { const x = v && ly && esSioAa(v[c], ly[c]); return x ? `<td class="n${t}" style="color:${esSioAaCor(x.d)}">${esSioSn(x.d)}</td>` : vazio(v, t); }, 'essio-aa-d')
+        + lAa('% A.A.', (v, ly, t) => { const x = v && ly && esSioAa(v[c], ly[c]); return x && x.p != null ? `<td class="n${t}" style="color:${esSioAaCor(x.p)}">${esSioSn(x.p)}%</td>` : vazio(v, t); }, 'essio-aa-p')).join('') + '</tbody>';
+    }
     return `${op}
       ${lin('Sell In', v => v.si)}
       ${lin('Sell Out', v => v.so)}
@@ -20821,7 +20874,52 @@ function esSioMatriz(rev0, ano) {
   const cab = `<thead><tr><th>Operação</th>${cols.map(c => c.t
     ? `<th class="n clic essio-tend-h" data-essio-mes="${c.k}">Tend.<br>${esc(ES_MES_ABR[+c.k.slice(5, 7) - 1])}</th>`
     : `<th class="n clic${F.mes === c.k ? ' essio-sel' : ''}" data-essio-mes="${c.k}">${+c.k.slice(5, 7)}</th>`).join('')}<th class="n clic${F.mes === 'ytd' ? ' essio-sel' : ''}" data-essio-mes="ytd">YTD</th>${abCol ? '<th class="n clic essio-tend-h" data-essio-mes="ytd">YTD<br>Tend.</th>' : ''}</tr></thead>`;
-  return `<div class="tab-wrap es-tab"><table class="tab essio-mat">${cab}${linhas}</table></div>`;
+  const nota = aa ? `<p class="essio-aa-nota">Δ A.A. = ${ano} − ${ano - 1}, em HL; % A.A. = crescimento sobre ${ano - 1}.${abAa ? ` ${esSioMesRot(abAa)} está aberto: ${abCol ? 'a comparação fica nas colunas Tend. (tendência × mês inteiro do ano passado)' : 'sem a tendência, ele e o YTD ficam sem comparação'}.` : ''}${semLY.length ? ` Sem dado de ${ano - 1} em ${esc(semLY.join(' · '))}: esses meses entram no YTD de ${ano} sem par no ano passado.` : ''}</p>` : '';
+  return `<div class="tab-wrap es-tab"><table class="tab essio-mat">${cab}${linhas}</table></div>${nota}`;
+}
+
+// gráfico ano contra ano (23/12): em cima, o resumo (crescimento do acumulado, Δ em HL e em quantos meses cresceu); depois um
+// quadro para o sell in e outro para o sell out, na MESMA escala: ano passado em cinza ao lado deste ano na cor da série, e
+// embaixo a faixa de crescimento (coluna para cima = cresceu, para baixo = caiu), com o % e o Δ em HL de cada mês.
+// Clique no mês = o mesmo clique da matriz (muda o período dos outros blocos). g = { k, m, si, so, siT?, soT?, ly, ab }
+const ES_SIO_COR_LY = '#C3CAD4';
+function esSioGrafAa(G, ano, mesSel) {
+  if (!G.length) return '<p class="vazio">Sem sell in nem sell out no período.</p>';
+  const r1 = v => Math.round(v * 10) / 10, mesDe = g => ES_MES_ABR[+g.m.slice(5) - 1], sI = v => (v >= 0 ? '+' : '−') + fmtI(Math.abs(v)), sP = v => (v >= 0 ? '+' : '−') + fmt(Math.abs(v), 1) + '%';
+  const vis = (g, c) => g[c + 'T'] != null ? g[c + 'T'] : g[c], comp = (g, c) => g.ab && g[c + 'T'] == null ? null : esSioAa(vis(g, c), g.ly && g.ly[c]);
+  const gL = 58, larg = r1(Math.max(102, Math.min(140, (1080 - gL) / G.length))), W = Math.round(gL + G.length * larg), bw = Math.min(46, (larg - 10) / 2);
+  const max = Math.max(...G.flatMap(g => ['si', 'so'].flatMap(c => [g[c], vis(g, c), g.ly ? g.ly[c] : 0])), 1e-9), topo = 20, base = 158, y = v => r1(base - Math.max(0, v) / max * (base - topo));
+  const temT = G.some(g => g.siT != null), S2 = [['Sell in', 'si', ES_SIO_COR.si], ['Sell out', 'so', ES_SIO_COR.so]];
+  // resumo do acumulado: só os meses que têm os dois anos
+  const resumo = S2.map(([rot, c, [cor]]) => {
+    const C = G.map(g => ({ g, x: comp(g, c) })).filter(o => o.x); if (!C.length) return '';
+    const a = C.reduce((t, o) => t + vis(o.g, c), 0), b = C.reduce((t, o) => t + o.g.ly[c], 0), t = esSioAa(a, b), P = C.filter(o => o.x.p != null).sort((p, q) => q.x.p - p.x.p), up = C.filter(o => o.x.d > 0.05).length;
+    const per = C.length === 1 ? mesDe(C[0].g) : `${mesDe(C[0].g)} a ${mesDe(C[C.length - 1].g)}`, m1 = P[0], m2 = P[P.length - 1];
+    return `<div class="essio-aa-c" style="--c:${cor}"><div><h5>${rot} · ${per}</h5><div class="essio-aa-p1" style="color:${esSioAaCor(t.d)}">${t.p == null ? '—' : (Math.abs(t.d) < 0.05 ? '' : t.d > 0 ? '▲ ' : '▼ ') + sP(t.p)}</div></div>
+      <div><div class="essio-aa-p2">Δ ${esSioSn(t.d)} HL</div><small>${ano}: ${fmt(a, 1)} HL${C.some(o => o.g.ab) ? ' (com a tendência)' : ''}</small><small>${ano - 1}: ${fmt(b, 1)} HL</small></div>
+      <div><small>Cresceu em <b>${up} de ${C.length}</b> ${C.length === 1 ? 'mês' : 'meses'}</small>${P.length > 1 ? `<small>Melhor: <b>${mesDe(m1.g)} ${sP(m1.x.p)}</b></small><small>Pior: <b>${mesDe(m2.g)} ${sP(m2.x.p)}</b></small>` : ''}</div></div>`;
+  }).join('');
+  // faixa do crescimento: mesma escala nos dois quadros; mês muito fora da curva é cortado (traço branco), o número é o real
+  const ps = G.flatMap(g => ['si', 'so'].map(c => comp(g, c))).filter(x => x && x.p != null).map(x => x.p), abs = ps.map(Math.abs).sort((a, b) => a - b), lim = Math.max(1, Math.min(abs[abs.length - 1] || 1, Math.max(10, 3 * (abs[abs.length >> 1] || 0))));
+  const temPos = ps.some(p => p >= 0), temNeg = ps.some(p => p < 0), alt = 34, f0 = 194 + (temPos ? 16 + alt : 4), f1 = f0 + (temNeg ? alt + 16 : 4), H = f1 + 20;
+  const quadro = ([rot, c, [cor, corNum]]) => {
+    const cols = G.map((g, i) => {
+      const x0 = gL + i * larg, cx = x0 + larg / 2, xl = r1(cx - bw - 1), xa = r1(cx + 1), v = g[c], vv = vis(g, c), tr = vv > v, ly = g.ly ? g.ly[c] : null, x = comp(g, c), mes = mesDe(g);
+      const col = (px, val, f, ex = '') => `<rect x="${px}" y="${y(val)}" width="${r1(bw)}" height="${r1(Math.max(1, base - y(val)))}" fill="${f}"${ex} rx="2"/>`;
+      const num = (px, val, cl) => `<text x="${r1(px + bw / 2)}" y="${r1(y(val) - 5)}" class="${cl}">${fmtI(val)}</text>`;
+      const dentro = tr && base - y(v) >= 20 ? `<text x="${r1(xa + bw / 2)}" y="${r1(y(v) + 14)}" class="essio-aa-v" style="fill:${corNum}">${fmtI(v)}</text>` : '';
+      let faixa = `<text x="${r1(cx)}" y="${f0 - 5}" class="essio-aa-vl">—</text>`;
+      if (x && x.p != null) {
+        const h = r1(Math.max(1, Math.min(Math.abs(x.p), lim) / lim * alt)), up = x.p >= 0, corte = Math.abs(x.p) > lim * 1.001, cc = esSioAaCor(x.p) === 'inherit' ? 'var(--tx-3)' : esSioAaCor(x.p);
+        faixa = `<rect x="${r1(cx - 14)}" y="${up ? r1(f0 - h) : f0}" width="28" height="${h}" fill="${cc}" rx="2"/>${corte ? `<line x1="${r1(cx - 17)}" x2="${r1(cx + 17)}" y1="${up ? f0 - alt + 10 : f0 + alt - 6}" y2="${up ? f0 - alt + 6 : f0 + alt - 10}" stroke="var(--sup)" stroke-width="3"/>` : ''}<text x="${r1(cx)}" y="${r1(up ? f0 - h - 5 : f0 + h + 13)}" class="essio-aa-v" style="fill:${cc}">${sP(x.p)}</text>`;
+      }
+      const tt = `<b>${rot} · ${mes}${g.ab ? ' (aberto)' : ''}</b><br>${ano}: ${fmt(v, 1)} HL${g[c + 'T'] != null ? `<br>Tendência: ${fmt(vv, 1)} HL` : ''}<br>${ano - 1}: ${ly == null ? 'sem dado' : fmt(ly, 1) + ' HL'}${x ? `<br>Δ A.A. ${esSioSn(x.d)} HL${x.p == null ? '' : ` (${sP(x.p)})`}${g.ab ? '<br>tendência × mês inteiro do ano passado' : ''}` : ''}<br>Clique para ver o mês nos outros blocos`;
+      return `<g class="hg-col hg-clic" data-essio-mes="${g.m}" data-tt="${esc(tt)}"><rect x="${r1(x0)}" y="0" width="${larg}" height="${H}" ${g.m === mesSel ? 'class="essio-aa-on" rx="6"' : 'fill="transparent"'}/>${ly == null ? '' : col(xl, ly, ES_SIO_COR_LY) + num(xl, ly, 'essio-aa-vl')}${tr ? col(xa, vv, cor, ` fill-opacity=".14" stroke="${cor}" stroke-width="1.2" stroke-dasharray="3 2"`) : ''}${col(xa, v, cor)}${num(xa, vv, 'essio-aa-v')}${dentro}<text x="${r1(cx)}" y="${base + 15}" class="hg-x">${mes}</text>${faixa}<text x="${r1(cx)}" y="${H - 5}" class="essio-aa-vl">${x ? sI(x.d) : ''}</text></g>`;
+    }).join('');
+    const lin = yy => `<line x1="${gL}" x2="${W}" y1="${yy}" y2="${yy}" class="hg-base"/>`;
+    return `<div class="hg-tit"><span>${rot}</span><span class="hg-leg"><i style="background:${ES_SIO_COR_LY}"></i>${ano - 1} <i style="background:${cor}"></i>${ano}${temT ? ' <i class="essio-leg-t"></i>tendência do mês aberto' : ''}</span></div><div class="hg-wrap" data-esw><svg viewBox="0 0 ${W} ${H}" class="hg" style="min-width:${W}px" role="img" aria-label="${rot} ${ano} contra ${ano - 1}, por mês">${cols}${lin(base)}${lin(f0)}<text x="0" y="${base}" class="essio-aa-g">HL</text><text x="0" y="${f0}" class="essio-aa-g">% A.A.</text><text x="0" y="${H - 5}" class="essio-aa-g">Δ HL</text></svg></div>`;
+  };
+  return `<div class="essio-aa-res">${resumo}</div>${S2.map(quadro).join('')}`;
 }
 
 // colunas lado a lado (sell in e sell out) por dia ou mês, com o valor em HL em cima de cada uma
@@ -20893,22 +20991,30 @@ function esSioHtml(X, rev, cab) {
     ${k('Puxando abaixo da venda', fmtI(cntS.abaixo || 0), 'sell in < sell out −20% e OUT', ES_SIO_SIT.abaixo.info + ' Clique para ver só eles.', ES_SIO_SIT.abaixo.cor, 'abaixo')}
   </div>`;
   const blocoInd = `<details class="card pr-rec" ${prRecAttr('essio-indic')}><summary><h4>${h3i('Indicadores · ' + esc(rotRev(rev)) + ' · ' + esc(perRot), 'Do período escolhido em Mês (um mês ou o acumulado do ano), com os filtros. No mês aberto, cada cartão mostra o realizado e, embaixo, a tendência do BI.')}</h4><span class="pr-li-resumo fica">in ${fmt(T.si, 1)} · out ${fmt(T.so, 1)} · Δ ${sinal(gap)} HL${TT ? ` · tend. in ${fmt(TT.si, 1)} · out ${fmt(TT.so, 1)} · Δ ${sinal(gapT)} HL` : ''}</span></summary><div>${kpis}</div></details>`;
+  // 23/12 (velocidade): matriz e gráfico viram funções; o botão de um deles refaz só o bloco dele (esSioBloco), não a tela
+  const montaMat = () => {
   const revsM = esSioRevs(), soTot = revsM.length > 1 && revsM.every(x => F.rec.has(x));
-  const totBt = revsM.length > 1 ? `<span class="esp"></span><button class="btn peq" data-essio-sotot="${soTot ? '' : '1'}">${soTot ? 'Mostrar revendas' : 'Só o total'}</button>` : '';
-  const blocoMat = `<details class="card pr-rec" ${prRecAttr('essio-mat')}><summary><h4>${h3i('Acomp Sell In × Sell Out ' + F.ano + ' (HL)', 'A mesma matriz do acomp da GC: por operação, Sell In, Sell Out e Δ (in − out) mês a mês e o YTD. A coluna Tend. (fundo azul) logo depois do mês aberto é a tendência do BI para o mês; YTD Tend. = meses fechados + a tendência do mês aberto. Clique no número do mês (ou em YTD) para ver o período nos outros blocos. A revenda escolhida no topo fica destacada. Total Lima BA = Barreiras + São Félix, com os mesmos filtros. Clique no nome da revenda para recolher as linhas dela, ou em Só o total para recolher as duas (fica guardado neste navegador; o total não muda).')}</h4><span class="pr-li-resumo fica">${esc(ES_SIO_OP[rev] || '')}</span>${totBt}</summary>${esSioMatriz(rev, F.ano)}</details>`;
+  const totBt = `<span class="esp"></span>${esSioAaBt('mat', F.ano, revsM.some(x => esSioTemLY(x, F.ano)))}` + (revsM.length > 1 ? `<button class="btn peq" data-essio-sotot="${soTot ? '' : '1'}">${soTot ? 'Mostrar revendas' : 'Só o total'}</button>` : '');
+  return `<details class="card pr-rec" ${prRecAttr('essio-mat')}><summary><h4>${h3i('Acomp Sell In × Sell Out ' + F.ano + ' (HL)', 'A mesma matriz do acomp da GC: por operação, Sell In, Sell Out e Δ (in − out) mês a mês e o YTD. A coluna Tend. (fundo azul) logo depois do mês aberto é a tendência do BI para o mês; YTD Tend. = meses fechados + a tendência do mês aberto. Clique no número do mês (ou em YTD) para ver o período nos outros blocos. A revenda escolhida no topo fica destacada. Total Lima BA = Barreiras + São Félix, com os mesmos filtros. Clique no nome da revenda para recolher as linhas dela, ou em Só o total para recolher as duas (fica guardado neste navegador; o total não muda). Ano × ano (A.A.) troca as linhas pela comparação com o ano passado: valor dos dois anos, Δ em HL e % de crescimento do sell in e do sell out; o mês aberto compara pela tendência.')}</h4><span class="pr-li-resumo fica">${esc(ES_SIO_OP[rev] || '')}</span>${totBt}</summary>${esSioMatriz(rev, F.ano)}</details>`;
+  };
   // gráfico: por mês do ano, ou por dia do mês escolhido (quando o BI tem o diário)
   const P1 = F.sit ? new Set(P.filter(o => o.sit === F.sit).map(o => o.cod)) : null, ok = c => R.ok(c) && (!P1 || P1.has(c));
   const temDia = F.mes !== 'ytd' && Object.keys(Z.dia || {}).some(d => d.startsWith(F.mes));
-  if (F.graf === 'dia' && !temDia) F.graf = 'mes';
+  const montaGraf = () => {
+  const temLY = esSioTemLY(rev, F.ano), aaG = temLY && F.aa.has('graf');
+  if (F.graf === 'dia' && (!temDia || aaG)) F.graf = 'mes';   // o ano contra ano é sempre por mês
   let G;
   if (F.graf === 'dia') G = Object.keys(Z.dia).filter(d => d.startsWith(F.mes)).sort().map(d => ({ k: E.dia(d), ...esSioSoma(rev, Z.dia, d, ok) })).filter(g => g.si || g.so);
   else G = Array.from({ length: 12 }, (_, i) => `${F.ano}-${String(i + 1).padStart(2, '0')}`).filter(m => Z.mes[m]).map(m => {
-    const g = { k: E.diaDe(F.ano, +m.slice(5), 1), ...esSioSoma(rev, Z.mes, m, ok) };
+    const g = { k: E.diaDe(F.ano, +m.slice(5), 1), m, ...esSioSoma(rev, Z.mes, m, ok) };
     if (m === aberto && fat) { g.siT = g.si * fat.si; g.soT = g.so * fat.so; }   // 17/12: parte tracejada até a tendência
+    if (aaG) { g.ab = m === aberto; g.ly = Z.mes[esSioLY(m)] ? esSioSoma(rev, Z.mes, esSioLY(m), ok) : null; }
     return g;
   });
   const grafSel = selPer('data-essio-graf', [['mes', `Por mês (${F.ano})`], ...(temDia ? [['dia', `Por dia (${esSioMesRot(F.mes)})`]] : [])], F.graf, 'Gráfico');
-  const blocoG = `<details class="card pr-rec" ${prRecAttr('essio-graf')}><summary><h4>${h3i('Sell in × sell out (HL)', 'Coluna azul-marinho = sell in; coluna verde-água = sell out, em HL, com o número em cima de cada uma. No mês aberto, a parte cheia é o realizado (número dentro da coluna) e a tracejada vai até a tendência do BI (número de cima). Por dia só aparece nos meses em que o BI guarda o diário (o mês aberto, o anterior e os mesmos do ano passado); por dia o sell in cai no dia do faturamento e o sell out no da entrega, então o mês é a comparação mais justa.')}</h4><span class="pr-li-resumo fica">${fmtI(G.length)} ${F.graf === 'dia' ? 'dias' : 'meses'}</span><span class="esp"></span>${grafSel}</summary>${esSioGraf(G, F.graf)}</details>`;
+  return `<details class="card pr-rec" ${prRecAttr('essio-graf')}><summary><h4>${h3i('Sell in × sell out (HL)', 'Coluna azul-marinho = sell in; coluna verde-água = sell out, em HL, com o número em cima de cada uma. No mês aberto, a parte cheia é o realizado (número dentro da coluna) e a tracejada vai até a tendência do BI (número de cima). Por dia só aparece nos meses em que o BI guarda o diário (o mês aberto, o anterior e os mesmos do ano passado); por dia o sell in cai no dia do faturamento e o sell out no da entrega, então o mês é a comparação mais justa. Ano × ano (A.A.) mostra o crescimento do acumulado e separa sell in e sell out em dois quadros, na mesma escala: o ano passado em cinza ao lado deste ano e, embaixo, a faixa com o % e o Δ em HL de cada mês. O mês aberto compara pela tendência. Clique num mês para vê-lo nos outros blocos.')}</h4><span class="pr-li-resumo fica">${fmtI(G.length)} ${F.graf === 'dia' ? 'dias' : 'meses'}</span><span class="esp"></span>${esSioAaBt('graf', F.ano, temLY)}${grafSel}</summary>${aaG ? esSioGrafAa(G, F.ano, F.mes) : esSioGraf(G, F.graf)}</details>`;
+  };
+  ES.sioBl = { mat: montaMat, graf: montaGraf };
   // por abertura
   const PP = F.sit ? P.filter(o => o.sit === F.sit) : P;
   const dims = { cat: ['Categoria', 'cat'], marca: ['Marca', 'marca'], emb: ['Embalagem', 'emb'], fam: ['Família', 'fam'], mte: ['Marca e tamanho', 'mte'] };
@@ -20952,20 +21058,33 @@ function esSioHtml(X, rev, cab) {
   const doiBt = `<div class="dp-tipos"><span>DOI por</span>${[['dem', 'DOI demanda'], ['so', 'DOI sellout']].map(([kk, t]) => `<button class="pr-tbuf${doiB === kk ? ' on' : ''}" data-essio-doi="${kk}"${kk === 'so' && !temSO ? ' disabled' : ''}>${t}</button>`).join('')}${h3i('', 'DOI de hoje = estoque ÷ linear. ' + ES_LIN_DEM_TXT + ' ' + ES_LS_TXT + ' A chave troca o DOI da tabela e, com ele, o Status hoje e a Situação (também nos indicadores), como na visão Estoque. Vale só nesta tela, que abre em DOI demanda.' + (temSO ? '' : ' O DOI sellout fica apagado até importar o 05.11 com os produtos.'))}</div>`;
   const blocoP = `<details class="card pr-rec" ${prRecAttr('essio-prod')}><summary><h4>${h3i('Por produto · ' + esc(perRot), 'Um produto por linha, somado no período, em HL (Δ também em caixas, pelo fator HL do 01.11). Δ = sell in − sell out; Δ % = sell in ÷ sell out − 1. No mês aberto (ou no YTD com ele) entram as colunas da tendência do BI (cada produto com o fator da revenda), e Δ em caixas, Δ %, % vs LY e Situação vão pela tendência. Curva, status e DOI de hoje vêm da aba Estoque; o DOI é o demanda ou o sellout, conforme a chave. Situação: Puxando acima da venda (Δ acima de +20% e OVER hoje), Puxando abaixo da venda (Δ abaixo de −20% e OUT hoje), Entrou sem venda. Ordem padrão: maior Δ (para mais ou para menos) primeiro.')}</h4><span class="pr-li-resumo fica">${fmtI(T2.length)} produtos</span><span class="esp"></span><button class="btn peq" id="essio-csv">Exportar (CSV)</button></summary><div><div class="barra-acoes" style="flex-wrap:wrap;gap:10px;margin:0">${doiBt}${sitBt}</div>${tabP}</div></details>`;
   ES.ultSio = { rev, perRot, T2, tend: !!TT, doiB };
-  return `<div class="card ot-card">${cab}${fonte}${filtros}</div>` + blocoInd + blocoMat + blocoG + blocoGr + blocoP;
+  return `<div class="card ot-card">${cab}${fonte}${filtros}</div>` + blocoInd + montaMat() + montaGraf() + blocoGr + blocoP;
+}
+
+// refaz só um bloco ('mat' ou 'graf'), sem recalcular nem redesenhar o resto da tela; a rolagem lateral e o foco ficam
+function esSioBloco(id, foco) {
+  const d = $(`#aba-estoque details[data-prrec="essio-${id}"]`), f = ES.sioBl && ES.sioBl[id];
+  if (!d || !f || ES.visao !== 'sio') { renderEstoque(); return; }
+  const w0 = d.querySelector('.tab-wrap'), x0 = w0 ? w0.scrollLeft : 0, cx = document.createElement('div');
+  cx.innerHTML = f(); const n = cx.firstElementChild; d.replaceWith(n); esSioLigar(n);
+  tabAjustar();
+  const w = n.querySelector('.tab-wrap'); if (w) w.scrollLeft = x0;
+  $$('[data-esw]', n).forEach(h => { h.scrollLeft = h.scrollWidth; });
+  const b = foco && n.querySelector(foco); if (b) b.focus({ preventScroll: true });
 }
 
 function esSioLigar(el) {
   const F = ES.sio, pare = ev => { ev.stopPropagation(); ev.preventDefault(); };
   ligarSelPer(el, 'data-essio-ano', v => { F.ano = +v; F.mes = null; renderEstoque(); });
   ligarSelPer(el, 'data-essio-mesl', v => { F.mes = v || null; renderEstoque(); });
-  ligarSelPer(el, 'data-essio-graf', v => { F.graf = v || 'mes'; renderEstoque(); });
+  ligarSelPer(el, 'data-essio-graf', v => { F.graf = v || 'mes'; if (F.graf === 'dia') esSioAaPor('graf', false); esSioBloco('graf', '[data-essio-graf]'); });
+  $$('[data-essio-aa]', el).forEach(b => b.onclick = ev => { pare(ev); if (b.disabled) return; const q = b.dataset.essioAa, liga = !F.aa.has(q); esSioAaPor(q, liga); if (liga) prRecAbrir('essio-' + q); esSioBloco(q, `[data-essio-aa="${q}"]`); });
   $$('[data-essio-mes]', el).forEach(th => th.onclick = ev => { pare(ev); F.mes = th.dataset.essioMes; renderEstoque(); });
   ligarSelMulti(el, 'data-essio-cat', l => { F.cat = l; renderEstoque(); });
   $$('[data-essio-curva]', el).forEach(b => b.onclick = ev => { pare(ev); F.curva = b.dataset.essioCurva || ''; renderEstoque(); });
   $$('[data-essio-sit]', el).forEach(b => b.onclick = ev => { if (ev.target.closest('.info-i')) return; pare(ev); const v = b.dataset.essioSit || ''; F.sit = F.sit === v && b.classList.contains('kpi') ? '' : v; renderEstoque(); });
-  $$('[data-essio-rec]', el).forEach(b => b.onclick = ev => { pare(ev); esSioRecPor(b.dataset.essioRec, !F.rec.has(b.dataset.essioRec)); renderEstoque(); });
-  $$('[data-essio-sotot]', el).forEach(b => b.onclick = ev => { pare(ev); for (const r of esSioRevs()) esSioRecPor(r, !!b.dataset.essioSotot); renderEstoque(); });
+  $$('[data-essio-rec]', el).forEach(b => b.onclick = ev => { pare(ev); esSioRecPor(b.dataset.essioRec, !F.rec.has(b.dataset.essioRec)); esSioBloco('mat', `[data-essio-rec="${b.dataset.essioRec}"]`); });
+  $$('[data-essio-sotot]', el).forEach(b => b.onclick = ev => { pare(ev); for (const r of esSioRevs()) esSioRecPor(r, !!b.dataset.essioSotot); esSioBloco('mat', '[data-essio-sotot]'); });
   $$('[data-essio-doi]', el).forEach(b => b.onclick = ev => { pare(ev); if (b.disabled) return; F.doi = b.dataset.essioDoi; renderEstoque(); });
   $$('[data-essio-dim]', el).forEach(b => b.onclick = ev => { pare(ev); F.dim = b.dataset.essioDim; renderEstoque(); });
   $$('[data-essio-catl]', el).forEach(tr => tr.onclick = () => { F.cat = [tr.dataset.essioCatl]; renderEstoque(); });
@@ -20980,7 +21099,7 @@ function esSioLigar(el) {
       ['Revenda', 'Operação (acomp)', 'Período', 'Código', 'Produto', 'Categoria', 'Marca', 'Embalagem', 'Família', 'Curva', 'Status hoje', 'DOI demanda hoje', 'DOI sellout hoje', 'Status pelo', 'Sell in HL', 'Sell out HL', 'Δ HL', ...(U.tend ? ['Sell in tend HL', 'Sell out tend HL', 'Δ tend HL'] : []), U.tend ? 'Δ % (tend)' : 'Δ %', 'Sell in LY HL', 'Sell out LY HL', U.tend ? '% vs LY sell in (tend)' : '% vs LY sell in', U.tend ? '% vs LY sell out (tend)' : '% vs LY sell out', 'Situação'],
       U.T2.map(o => [rotRev(U.rev), ES_SIO_OP[U.rev] || '', U.perRot, o.cod, o.nome, o.pr.cat || '', o.pr.marca || '', o.pr.emb || '', o.pr.fam || '', o.x ? o.x.curva : '', o.x ? o.x.st : '', doiC(o.x && o.x.doiDem, 'dem'), doiC(o.x && o.x.doiSO, 'so'), o.x ? esDoiNome(U.doiB) : '', numCSV(o.si, 3), numCSV(o.so, 3), numCSV(o.gap, 3), ...(U.tend ? [numCSV(o.siT, 3), numCSV(o.soT, 3), numCSV(o.gapT, 3)] : []), o.pct == null ? '' : numCSV(o.pct * 100, 1), numCSV(o.siLY, 3), numCSV(o.soLY, 3), o.siLY > 0 ? numCSV((o.siT / o.siLY - 1) * 100, 1) : '', o.soLY > 0 ? numCSV((o.soT / o.soLY - 1) * 100, 1) : '', o.sit ? ES_SIO_SIT[o.sit].rot : '']));
   };
-  const hw = $('[data-esw]', el); if (hw) hw.scrollLeft = hw.scrollWidth;
+  { const L = $$('[data-esw]', el); L.forEach(hw => { hw.scrollLeft = hw.scrollWidth; if (L.length > 1) hw.addEventListener('scroll', () => L.forEach(o => { if (o !== hw && Math.abs(o.scrollLeft - hw.scrollLeft) > 1) o.scrollLeft = hw.scrollLeft; }), { passive: true }); }); }   // 23/12: no ano contra ano são dois quadros
 }
 
 /* Gestor LOG — aba Estoque › Chapatex (24/11/2026) */
